@@ -294,7 +294,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- ── Testimonials ── -->
 <?php
-$featuredReviews = $conn->query("SELECT * FROM reviews WHERE featured=1 ORDER BY created_at DESC LIMIT 3");
+$featuredReviews = $conn->query("SELECT * FROM reviews WHERE featured=1 AND displayed=1 ORDER BY created_at DESC LIMIT 3");
 if ($featuredReviews && $featuredReviews->num_rows > 0):
 ?>
 <section class="section" style="padding-top:0">

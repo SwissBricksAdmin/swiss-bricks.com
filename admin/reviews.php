@@ -67,10 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_featured'])) {
     exit;
 }
 
-// Delete review
-if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
-    $conn->query("DELETE FROM reviews WHERE id=" . (int)$_GET['delete']);
-    header('Location: ' . BASE_URL . '/admin/reviews.php?msg=Review+deleted.&msgtype=success');
+// Toggle displayed
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_displayed'])) {
+    $rid     = (int)$_POST['review_id'];
+    $current = (int)($conn->query("SELECT displayed FROM reviews WHERE id=$rid")->fetch_row()[0] ?? 1);
+    $conn->query("UPDATE reviews SET displayed=" . ($current ? 0 : 1) . " WHERE id=$rid");
+    header('Location: ' . BASE_URL . '/admin/reviews.php?msg=' . urlencode($current ? 'Review hidden.' : 'Review visible.') . '&msgtype=success');
     exit;
 }
 
@@ -278,9 +280,20 @@ require_once __DIR__ . '/layout.php';
                   Search Trustpilot
                 </a>
 
-                <a href="<?= BASE_URL ?>/admin/reviews.php?delete=<?= $r['id'] ?>"
-                   onclick="return confirm('Delete this review?')"
-                   style="color:var(--accent);font-size:0.75rem;text-decoration:none;font-weight:600;">Delete</a>
+                <form method="POST">
+                  <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
+                  <?php if ($r['displayed'] ?? 1): ?>
+                    <button type="submit" name="toggle_displayed"
+                      style="background:#22c55e22;color:#22c55e;border:1px solid #22c55e44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                      ● Visible
+                    </button>
+                  <?php else: ?>
+                    <button type="submit" name="toggle_displayed"
+                      style="background:#3a3a4a;color:#606078;border:1px solid #44445a;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                      ○ Hidden
+                    </button>
+                  <?php endif; ?>
+                </form>
               </div>
             </td>
 

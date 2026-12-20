@@ -51,9 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
 }
 
 // Fetch reviews for this product
-$reviewsResult = $conn->query("SELECT * FROM reviews WHERE product_id=$pid ORDER BY created_at DESC");
+$reviewsResult = $conn->query("SELECT * FROM reviews WHERE product_id=$pid AND displayed=1 ORDER BY created_at DESC");
 $reviewCount   = $reviewsResult ? $reviewsResult->num_rows : 0;
-$avgRating     = $conn->query("SELECT AVG(rating) FROM reviews WHERE product_id=$pid")->fetch_row()[0];
+$avgRating     = $conn->query("SELECT AVG(rating) FROM reviews WHERE product_id=$pid AND displayed=1")->fetch_row()[0];
 
 // Fetch gallery images
 $galleryImgs = [];
