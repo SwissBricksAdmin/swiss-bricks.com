@@ -18,7 +18,11 @@ $errors      = [];
 $shippingPriority = calculateShipping($items, 'priority');
 $shippingEconomy  = calculateShipping($items, 'economy');
 $selectedService  = $_POST['shipping_service'] ?? 'economy';
-$shippingCost     = $selectedService === 'economy' ? $shippingEconomy['price'] : $shippingPriority['price'];
+if ($selectedService === 'collect') {
+    $shippingCost = 0;
+} else {
+    $shippingCost = $selectedService === 'economy' ? $shippingEconomy['price'] : $shippingPriority['price'];
+}
 $voucher          = $_SESSION['voucher'] ?? null;
 $voucherDiscount  = $voucher ? (float)$voucher['discount'] : 0;
 $grandTotal       = max(0, $total + $shippingCost - $voucherDiscount);
@@ -38,8 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $country        = sanitize($_POST['country']        ?? '');
     $payment_method  = sanitize($_POST['payment_method']  ?? '');
     $notes           = sanitize($_POST['notes']           ?? '');
-    $shipping_service = in_array($_POST['shipping_service'] ?? '', ['priority','economy']) ? $_POST['shipping_service'] : 'priority';
-    $shippingCost     = $shipping_service === 'economy' ? $shippingEconomy['price'] : $shippingPriority['price'];
+    $shipping_service = in_array($_POST['shipping_service'] ?? '', ['priority','economy','collect']) ? $_POST['shipping_service'] : 'priority';
+    if ($shipping_service === 'collect') {
+        $shippingCost = 0;
+    } else {
+        $shippingCost = $shipping_service === 'economy' ? $shippingEconomy['price'] : $shippingPriority['price'];
+    }
     $voucher          = $_SESSION['voucher'] ?? null;
     $voucherDiscount  = $voucher ? (float)$voucher['discount'] : 0;
     $grandTotal       = max(0, $total + $shippingCost - $voucherDiscount);
@@ -48,15 +56,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$last_name)  $errors[] = 'Last name is required.';
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Valid email address is required.';
     if (!$phone)      $errors[] = 'Phone number is required.';
-    if (!$street)       $errors[] = 'Street address is required.';
-    if (!$postal_code)  $errors[] = 'Post code is required.';
-    if (!$city)         $errors[] = 'City is required.';
-    if (!$country)      $errors[] = 'Country is required.';
+    if ($shipping_service !== 'collect') {
+        if (!$street)      $errors[] = 'Street address is required.';
+        if (!$postal_code) $errors[] = 'Post code is required.';
+        if (!$city)        $errors[] = 'City is required.';
+        if (!$country)     $errors[] = 'Country is required.';
+    }
     if (!$payment_method) $errors[] = 'Please select a payment method.';
 
     if (empty($errors)) {
-        $addr_parts       = array_filter([$flat_room, $street, "$postal_code $city", $country]);
-        $shipping_address = "$first_name $last_name\n" . implode(', ', $addr_parts) . "\nPhone: $phone";
+        if ($shipping_service === 'collect') {
+            $shipping_address = "Collect in person\n$first_name $last_name\nPhone: $phone";
+        } else {
+            $addr_parts       = array_filter([$flat_room, $street, "$postal_code $city", $country]);
+            $shipping_address = "$first_name $last_name\n" . implode(', ', $addr_parts) . "\nPhone: $phone";
+        }
 
         if ($payment_method === 'Credit Card') {
             // Save order details in session, then redirect to Stripe Checkout
@@ -83,21 +97,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'quantity' => $item['qty'],
                 ];
             }
-            // Add shipping as a line item
-            $isLetterOrder = !empty($shippingPriority['is_letter']);
-            if ($isLetterOrder) {
-                $serviceLabel = $shipping_service === 'economy' ? 'Swiss Post B-Mail Letter' : 'Swiss Post A-Mail Letter';
-            } else {
-                $serviceLabel = $shipping_service === 'economy' ? 'Swiss Post Economy (2–3 days)' : 'Swiss Post Priority (next day)';
+            // Add shipping as a line item (skip for collect in person)
+            if ($shipping_service !== 'collect') {
+                $isLetterOrder = !empty($shippingPriority['is_letter']);
+                if ($isLetterOrder) {
+                    $serviceLabel = $shipping_service === 'economy' ? 'Swiss Post B-Mail Letter' : 'Swiss Post A-Mail Letter';
+                } else {
+                    $serviceLabel = $shipping_service === 'economy' ? 'Swiss Post Economy (2–3 days)' : 'Swiss Post Priority (next day)';
+                }
+                $lineItems[] = [
+                    'price_data' => [
+                        'currency'     => 'chf',
+                        'unit_amount'  => (int)round($shippingCost * 100),
+                        'product_data' => ['name' => $serviceLabel],
+                    ],
+                    'quantity' => 1,
+                ];
             }
-            $lineItems[] = [
-                'price_data' => [
-                    'currency'     => 'chf',
-                    'unit_amount'  => (int)round($shippingCost * 100),
-                    'product_data' => ['name' => $serviceLabel],
-                ],
-                'quantity' => 1,
-            ];
 
             $protocol   = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
             $host       = $_SERVER['HTTP_HOST'];
@@ -215,7 +231,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <!-- Section 2: Shipping -->
-        <div class="checkout-step">
+        <div class="checkout-step" id="shipping-address-section">
           <div class="step-header">
             <div class="step-num">2</div>
             <div class="step-title">Shipping Address</div>
@@ -324,6 +340,17 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div style="font-weight:700;color:var(--accent);white-space:nowrap;">CHF <?= number_format($shippingPriority['price'], 2) ?></div>
           </label>
+
+          <label class="payment-method-card" style="cursor:pointer;margin-top:8px;">
+            <input type="radio" name="shipping_service" value="collect" id="ship-collect"
+              <?= $selectedService === 'collect' ? 'checked' : '' ?> onchange="updateShippingTotal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <div style="flex:1;">
+              <div style="font-weight:700;">Collect in person</div>
+              <div style="font-size:0.8rem;color:var(--text3);">Pick up your order — we will contact you to arrange</div>
+            </div>
+            <div style="font-weight:700;color:#22c55e;white-space:nowrap;">Free</div>
+          </label>
         </div>
 
       </div><!-- end left column -->
@@ -408,23 +435,43 @@ require_once __DIR__ . '/../includes/header.php';
 
 <script>
 var subtotal        = <?= $total ?>;
-var shipping        = { priority: <?= $shippingPriority['price'] ?>, economy: <?= $shippingEconomy['price'] ?> };
+var shipping        = { priority: <?= $shippingPriority['price'] ?>, economy: <?= $shippingEconomy['price'] ?>, collect: 0 };
 var voucherDiscount = <?= $voucherDiscount ?>;
 
 function getShippingCost() {
   var sel = document.querySelector('input[name="shipping_service"]:checked');
-  return sel ? shipping[sel.value] : shipping.economy;
+  return sel ? (shipping[sel.value] ?? 0) : shipping.economy;
 }
 
 function updateTotals() {
   var cost  = getShippingCost();
   var grand = Math.max(0, subtotal + cost - voucherDiscount);
-  document.getElementById('summary-shipping').textContent    = 'CHF ' + cost.toFixed(2);
+  document.getElementById('summary-shipping').textContent    = cost === 0 ? 'Free' : 'CHF ' + cost.toFixed(2);
   document.getElementById('summary-grand-total').textContent = 'CHF ' + grand.toFixed(2);
   document.getElementById('place-order-label').textContent   = 'Place Order — CHF ' + grand.toFixed(2);
 }
 
-function updateShippingTotal() { updateTotals(); }
+function updateShippingTotal() {
+  var sel = document.querySelector('input[name="shipping_service"]:checked');
+  var isCollect = sel && sel.value === 'collect';
+  var addrSection = document.getElementById('shipping-address-section');
+  addrSection.style.display = isCollect ? 'none' : '';
+  // Remove/restore required on address fields
+  addrSection.querySelectorAll('[data-required]').forEach(function(el) {
+    el.required = !isCollect;
+  });
+  updateTotals();
+}
+
+// Mark address fields as conditionally required
+document.addEventListener('DOMContentLoaded', function() {
+  var fields = ['street', 'postal_code', 'city', 'country'];
+  fields.forEach(function(name) {
+    var el = document.querySelector('[name="' + name + '"]');
+    if (el) el.setAttribute('data-required', '1');
+  });
+  updateShippingTotal();
+});
 
 function applyVoucher() {
   var code = (document.getElementById('voucher-input')?.value || '').trim();
