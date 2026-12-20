@@ -1024,7 +1024,7 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
         ') . '
 
         <!-- Fine print -->
-        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">' . ($trustpilotUrl ? 'To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot.' : 'Leave a review to receive your CHF ' . $amount . ' voucher.') . ' Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '. This link is personal to your order and expires after one use.</p>
+        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">' . ($trustpilotUrl ? 'To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot. Please use the same name on Trustpilot as your SwissBricks account (<strong style="color:#666680;">' . $firstName . '</strong>) so we can verify your review.' : 'Leave a review to receive your CHF ' . $amount . ' voucher.') . ' Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '. This link is personal to your order and expires after one use.</p>
 
       </td></tr>
     </table>
