@@ -27,6 +27,9 @@ $deal       = ($dealResult && $dealResult->num_rows > 0) ? $dealResult->fetch_as
 // Categories with count
 $cats = $conn->query("SELECT c.*, COUNT(p.id) AS product_count FROM categories c LEFT JOIN products p ON p.category_id=c.id GROUP BY c.id ORDER BY c.name");
 
+// Trustpilot settings
+$tpBusinessUnitId = (string)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_businessunit_id'")->fetch_row()[0] ?? '');
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -326,5 +329,25 @@ if ($deal && !empty($deal['deal_end'])) {
     $target = strtotime($deal['deal_end']) * 1000;
     echo "<script>var el=document.getElementById('countdown');if(el)el.dataset.target='{$target}';</script>";
 }
-require_once __DIR__ . '/includes/footer.php';
 ?>
+
+<?php if ($tpBusinessUnitId): ?>
+<section style="background:#0d0d14;padding:40px 0;border-top:1px solid rgba(255,255,255,0.06);">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px;text-align:center;">
+    <p style="color:rgba(255,255,255,0.4);font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 16px;">Trusted by customers across Switzerland</p>
+    <!-- TrustBox widget - Horizontal -->
+    <div class="trustpilot-widget"
+         data-locale="en-GB"
+         data-template-id="5406e65db0d04a09e042d5fc"
+         data-businessunit-id="<?= htmlspecialchars($tpBusinessUnitId) ?>"
+         data-style-height="28px"
+         data-style-width="100%"
+         data-theme="dark">
+      <a href="https://www.trustpilot.com/review/swiss-bricks.com" target="_blank" rel="noopener">SwissBricks on Trustpilot</a>
+    </div>
+    <script type="text/javascript" src="//widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js" async></script>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

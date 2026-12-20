@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
                 $voucherAmt     = (float)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_amount'")->fetch_row()[0] ?? 5);
                 $minSpend       = (float)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_min_spend'")->fetch_row()[0] ?? 100);
                 $expiryMonths   = (int)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_expiry_months'")->fetch_row()[0] ?? 6);
-                $tpUrl          = (string)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_url'")->fetch_row()[0] ?? '');
+                $tpUrl          = (string)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_url'")->fetch_row()[0] ?? '') ?: 'https://www.trustpilot.com/review/swiss-bricks.com';
                 $token          = generateReviewToken();
                 $safeToken      = $conn->real_escape_string($token);
                 $conn->query("UPDATE orders SET review_token='$safeToken', review_invite_sent=1 WHERE id=$oid");
