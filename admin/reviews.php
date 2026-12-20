@@ -4,6 +4,14 @@ require_once __DIR__ . '/../includes/functions.php';
 $adminTitle = 'Reviews';
 $msg = ''; $msgType = 'success';
 
+// Reject voucher (rewarded=2 means rejected — no voucher will be sent)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reject_voucher'])) {
+    $rid = (int)$_POST['review_id'];
+    $conn->query("UPDATE reviews SET rewarded=2 WHERE id=$rid AND rewarded=0");
+    header('Location: ' . BASE_URL . '/admin/reviews.php?msg=Voucher+rejected.&msgtype=success');
+    exit;
+}
+
 // Release voucher manually
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['release_voucher'])) {
     $rid    = (int)$_POST['review_id'];
@@ -75,7 +83,7 @@ $pending  = isset($_GET['pending']);
 $where    = [];
 if ($search)  $where[] = "(r.username LIKE '%$search%' OR r.email LIKE '%$search%' OR r.review_text LIKE '%$search%' OR p.name LIKE '%$search%')";
 if ($rating >= 1 && $rating <= 5) $where[] = "r.rating = $rating";
-if ($pending) $where[] = "r.rewarded = 0";
+if ($pending) $where[] = "r.rewarded IN (0, 2)";
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 $reviews  = $conn->query("
@@ -85,10 +93,11 @@ $reviews  = $conn->query("
     LEFT JOIN products p ON r.product_id = p.id
     LEFT JOIN orders o ON r.order_id = o.id
     $whereSql
-    ORDER BY r.rewarded ASC, r.created_at DESC
+    ORDER BY CASE r.rewarded WHEN 0 THEN 0 WHEN 2 THEN 1 ELSE 2 END ASC, r.created_at DESC
 ");
 $total        = $conn->query("SELECT COUNT(*) FROM reviews r LEFT JOIN products p ON r.product_id=p.id LEFT JOIN orders o ON r.order_id=o.id $whereSql")->fetch_row()[0];
 $pendingCnt   = $conn->query("SELECT COUNT(*) FROM reviews WHERE rewarded=0")->fetch_row()[0];
+$rejectedCnt  = (int)$conn->query("SELECT COUNT(*) FROM reviews WHERE rewarded=2")->fetch_row()[0];
 $featuredCnt  = (int)$conn->query("SELECT COUNT(*) FROM reviews WHERE featured=1")->fetch_row()[0];
 $avgRaw       = $conn->query("SELECT AVG(rating) FROM reviews")->fetch_row()[0];
 $avgStar    = $avgRaw ? round((float)$avgRaw, 1) : null;
@@ -101,7 +110,7 @@ require_once __DIR__ . '/layout.php';
 <?php endif; ?>
 
 <!-- Stats -->
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px;">
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:28px;">
   <div class="admin-stat-card">
     <div class="stat-label">Total Reviews</div>
     <div class="stat-value"><?= $conn->query('SELECT COUNT(*) FROM reviews')->fetch_row()[0] ?></div>
@@ -113,6 +122,10 @@ require_once __DIR__ . '/layout.php';
   <div class="admin-stat-card" style="<?= $pendingCnt ? 'border-color:#f59e0b44;' : '' ?>">
     <div class="stat-label">Pending Vouchers</div>
     <div class="stat-value" style="<?= $pendingCnt ? 'color:#f59e0b;' : '' ?>"><?= $pendingCnt ?></div>
+  </div>
+  <div class="admin-stat-card" style="<?= $rejectedCnt ? 'border-color:#ED1E2844;' : '' ?>">
+    <div class="stat-label">Rejected</div>
+    <div class="stat-value" style="<?= $rejectedCnt ? 'color:#ED1E28;' : '' ?>"><?= $rejectedCnt ?></div>
   </div>
   <div class="admin-stat-card" style="border-color:<?= $featuredCnt > 0 ? '#a78bfa44' : 'var(--border)' ?>;">
     <div class="stat-label">Featured on Homepage</div>
@@ -164,14 +177,16 @@ require_once __DIR__ . '/layout.php';
         </tr></thead>
         <tbody>
         <?php while ($r = $reviews->fetch_assoc()):
-            $tpUrl = 'https://www.trustpilot.com/review/swiss-bricks.com';
+            $tpSearchUrl = 'https://www.google.com/search?q=' . urlencode('"' . $r['username'] . '" site:trustpilot.com swiss-bricks.com');
         ?>
-          <tr style="<?= !$r['rewarded'] ? 'background:rgba(245,158,11,0.04);' : '' ?>">
+          <tr style="<?= $r['rewarded'] == 0 ? 'background:rgba(245,158,11,0.04);' : ($r['rewarded'] == 2 ? 'background:rgba(237,30,40,0.03);' : '') ?>">
 
             <!-- Status -->
             <td style="white-space:nowrap;">
-              <?php if ($r['rewarded']): ?>
+              <?php if ($r['rewarded'] == 1): ?>
                 <span style="background:#22c55e22;color:#22c55e;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;">Voucher Sent</span>
+              <?php elseif ($r['rewarded'] == 2): ?>
+                <span style="background:#ED1E2822;color:#ED1E28;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;">Rejected</span>
               <?php else: ?>
                 <span style="background:#f59e0b22;color:#f59e0b;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;">Pending</span>
               <?php endif; ?>
@@ -224,12 +239,19 @@ require_once __DIR__ . '/layout.php';
             <td style="white-space:nowrap;">
               <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
 
-                <?php if (!$r['rewarded']): ?>
+                <?php if ($r['rewarded'] == 0): ?>
                   <form method="POST" onsubmit="return confirm('Release voucher to <?= htmlspecialchars(addslashes($r['username'])) ?>?')">
                     <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
                     <button type="submit" name="release_voucher"
                       style="background:#22c55e;color:#fff;border:none;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                      Release Voucher
+                      ✓ Release Voucher
+                    </button>
+                  </form>
+                  <form method="POST" onsubmit="return confirm('Reject voucher for <?= htmlspecialchars(addslashes($r['username'])) ?>? No voucher will be sent.')">
+                    <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
+                    <button type="submit" name="reject_voucher"
+                      style="background:#ED1E2822;color:#ED1E28;border:1px solid #ED1E2844;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                      ✕ Reject
                     </button>
                   </form>
                 <?php endif; ?>
@@ -251,9 +273,9 @@ require_once __DIR__ . '/layout.php';
                   <?php endif; ?>
                 </form>
 
-                <a href="<?= $tpUrl ?>" target="_blank"
-                   style="background:#00B67A;color:#fff;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;text-decoration:none;white-space:nowrap;">
-                  Check Trustpilot
+                <a href="<?= $tpSearchUrl ?>" target="_blank"
+                   style="background:#00B67A22;color:#00B67A;border:1px solid #00B67A44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;text-decoration:none;white-space:nowrap;">
+                  Search Trustpilot
                 </a>
 
                 <a href="<?= BASE_URL ?>/admin/reviews.php?delete=<?= $r['id'] ?>"
