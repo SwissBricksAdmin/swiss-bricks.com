@@ -346,8 +346,8 @@ require_once __DIR__ . '/../includes/header.php';
               <?= $selectedService === 'collect' ? 'checked' : '' ?> onchange="updateShippingTotal()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <div style="flex:1;">
-              <div style="font-weight:700;">Collect in person</div>
-              <div style="font-size:0.8rem;color:var(--text3);">Pick up in Küsnacht ZH, 8700 — we will contact you to arrange</div>
+              <div style="font-weight:700;">Collect in person — Küsnacht ZH, 8700</div>
+              <div style="font-size:0.8rem;color:var(--text3);">Pick up your order — we will contact you to arrange</div>
             </div>
             <div style="font-weight:700;color:#22c55e;white-space:nowrap;">Free</div>
           </label>
