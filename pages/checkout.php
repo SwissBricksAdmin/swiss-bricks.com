@@ -170,8 +170,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $_SESSION['cart'] = [];
-        $_SESSION['last_order_number']   = $order_number;
-        $_SESSION['last_payment_method'] = 'Bank Transfer';
+        $_SESSION['last_order_number']    = $order_number;
+        $_SESSION['last_payment_method']  = 'Bank Transfer';
+        $_SESSION['last_shipping_method'] = $shipping_service;
 
         sendOrderConfirmationEmail($email, $first_name, $order_number, $grandTotal, $items, 'Bank Transfer', $shipping_address, $shipping_service, $shippingCost);
 

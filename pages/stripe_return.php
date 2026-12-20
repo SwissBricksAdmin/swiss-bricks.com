@@ -66,8 +66,9 @@ if ($voucher) {
 
 $_SESSION['cart'] = [];
 unset($_SESSION['preorder_items']);
-$_SESSION['last_order_number']   = $order_number;
-$_SESSION['last_payment_method'] = 'Credit Card';
+$_SESSION['last_order_number']    = $order_number;
+$_SESSION['last_payment_method']  = 'Credit Card';
+$_SESSION['last_shipping_method'] = $shipping_method;
 
 // Send confirmation email
 $customerEmail = $checkoutSession->customer_details->email ?? $pending['email'] ?? '';
