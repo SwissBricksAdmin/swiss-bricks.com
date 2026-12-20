@@ -398,7 +398,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
         <div class="summary-row">
           <span class="label">Shipping</span>
-          <span id="summary-shipping" style="font-weight:600;">CHF <?= number_format($shippingCost, 2) ?></span>
+          <span id="summary-shipping" style="font-weight:600;"><?= $selectedService === 'collect' ? '<span style="color:#22c55e;font-weight:700;">FREE</span>' : 'CHF ' . number_format($shippingCost, 2) ?></span>
         </div>
         <?php if ($voucher): ?>
           <div class="summary-row" id="voucher-row">
@@ -446,7 +446,7 @@ function getShippingCost() {
 function updateTotals() {
   var cost  = getShippingCost();
   var grand = Math.max(0, subtotal + cost - voucherDiscount);
-  document.getElementById('summary-shipping').textContent    = cost === 0 ? 'Free' : 'CHF ' + cost.toFixed(2);
+  document.getElementById('summary-shipping').innerHTML      = cost === 0 ? '<span style="color:#22c55e;font-weight:700;">FREE</span>' : 'CHF ' + cost.toFixed(2);
   document.getElementById('summary-grand-total').textContent = 'CHF ' + grand.toFixed(2);
   document.getElementById('place-order-label').textContent   = 'Place Order — CHF ' + grand.toFixed(2);
 }
