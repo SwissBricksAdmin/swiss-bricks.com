@@ -76,6 +76,7 @@ $pageTitle = 'Sign In';
       </button>
     </form>
 
+    <p class="auth-link" style="margin-bottom:8px;"><a href="<?= BASE_URL ?>/pages/forgot_password.php">Forgot your password?</a></p>
     <p class="auth-link">Don't have an account? <a href="<?= BASE_URL ?>/pages/register.php">Create one →</a></p>
   </div>
 </div>
