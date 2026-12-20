@@ -434,13 +434,14 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-var subtotal        = <?= $total ?>;
-var shipping        = { priority: <?= $shippingPriority['price'] ?>, economy: <?= $shippingEconomy['price'] ?>, collect: 0 };
-var voucherDiscount = <?= $voucherDiscount ?>;
+var subtotal        = <?= (float)$total ?>;
+var shipping        = { priority: <?= (float)($shippingPriority['price'] ?? 0) ?>, economy: <?= (float)($shippingEconomy['price'] ?? 0) ?>, collect: 0 };
+var voucherDiscount = <?= (float)$voucherDiscount ?>;
 
 function getShippingCost() {
   var sel = document.querySelector('input[name="shipping_service"]:checked');
-  return sel ? (shipping[sel.value] ?? 0) : shipping.economy;
+  if (!sel) return shipping.economy;
+  return sel.value === 'collect' ? 0 : (shipping[sel.value] || 0);
 }
 
 function updateTotals() {
@@ -455,10 +456,12 @@ function updateShippingTotal() {
   var sel = document.querySelector('input[name="shipping_service"]:checked');
   var isCollect = sel && sel.value === 'collect';
   var addrSection = document.getElementById('shipping-address-section');
-  addrSection.style.display = isCollect ? 'none' : '';
-  addrSection.querySelectorAll('[data-required]').forEach(function(el) {
-    el.required = !isCollect;
-  });
+  if (addrSection) {
+    addrSection.style.display = isCollect ? 'none' : '';
+    addrSection.querySelectorAll('[data-required]').forEach(function(el) {
+      el.required = !isCollect;
+    });
+  }
   var warning = document.getElementById('shipping-warning');
   if (warning) warning.style.display = isCollect ? 'none' : '';
   updateTotals();
