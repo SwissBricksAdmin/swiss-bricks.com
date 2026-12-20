@@ -134,7 +134,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $stripeParams['discounts'] = [['coupon' => $coupon->id]];
             }
-            $stripeSession = \Stripe\Checkout\Session::create($stripeParams);
+            try {
+                $stripeSession = \Stripe\Checkout\Session::create($stripeParams);
+            } catch (\Exception $e) {
+                $_SESSION['checkout_error'] = 'Payment error: ' . $e->getMessage();
+                header('Location: ' . BASE_URL . '/pages/checkout.php');
+                exit;
+            }
 
             header('Location: ' . $stripeSession->url);
             exit;

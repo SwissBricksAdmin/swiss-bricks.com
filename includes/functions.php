@@ -271,6 +271,27 @@ function sendVerificationEmail($conn, int $userId, string $toEmail, string $toNa
     return sendMail($toEmail, $toName, $subject, $html);
 }
 
+// ── Password reset email ─────────────────────────────────
+function sendPasswordResetEmail(string $toEmail, string $toName, string $token): bool {
+    require_once __DIR__ . '/mailer.php';
+    $link = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/pages/reset_password.php?token=' . $token;
+    $html = '
+    <div style="background:#0a0a0f;padding:40px 0;font-family:sans-serif;">
+      <div style="max-width:520px;margin:0 auto;background:#16161f;border:1px solid #2a2a3a;border-radius:16px;overflow:hidden;">
+        <div style="background:#ED1E28;padding:24px 32px;">
+          <span style="font-family:sans-serif;font-size:1.3rem;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Swiss<span style="opacity:0.85;">Bricks</span></span>
+        </div>
+        <div style="padding:32px;">
+          <h2 style="color:#ffffff;margin:0 0 12px;font-size:1.3rem;">Hi ' . htmlspecialchars($toName) . ',</h2>
+          <p style="color:#a0a0b8;line-height:1.7;margin:0 0 24px;">We received a request to reset your SwissBricks password. Click the button below to choose a new one. This link expires in 1 hour.</p>
+          <a href="' . $link . '" style="display:inline-block;background:#ED1E28;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:700;font-size:0.95rem;">Reset Password</a>
+          <p style="color:#555570;font-size:0.8rem;margin:24px 0 0;">If you didn\'t request a password reset, you can safely ignore this email.</p>
+        </div>
+      </div>
+    </div>';
+    return sendMail($toEmail, $toName, 'Reset your SwissBricks password', $html);
+}
+
 // ── Order confirmation email ──────────────────────────────
 function sendOrderConfirmationEmail(string $toEmail, string $toName, string $orderNumber, float $total, array $items, string $paymentMethod, string $shippingAddress, string $shippingMethod = '', float $shippingCost = 0): bool {
     require_once __DIR__ . '/mailer.php';
@@ -332,11 +353,15 @@ function sendOrderConfirmationEmail(string $toEmail, string $toName, string $ord
           </div>
 
           <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">' . $itemRows . '
-            ' . ($shippingCost > 0 ? '
+            ' . ($shippingMethod === 'collect' ? '
+            <tr>
+              <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;">Delivery</td>
+              <td style="padding:8px 0 0;color:#22c55e;font-size:0.85rem;text-align:right;font-weight:700;">Collect in person</td>
+            </tr>' : ($shippingCost > 0 ? '
             <tr>
               <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;">Shipping (' . ($shippingMethod === 'economy' ? 'Swiss Post Economy' : 'Swiss Post Priority') . ')</td>
               <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;text-align:right;">CHF ' . number_format($shippingCost, 2) . '</td>
-            </tr>' : '') . '
+            </tr>' : '')) . '
             <tr>
               <td style="padding:12px 0 0;color:#ffffff;font-weight:700;border-top:1px solid #2a2a3a;">Total</td>
               <td style="padding:12px 0 0;text-align:right;border-top:1px solid #2a2a3a;">
@@ -375,11 +400,15 @@ function sendOrderConfirmationEmail(string $toEmail, string $toName, string $ord
           </div>
 
           <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">' . $itemRows . '
-            ' . ($shippingCost > 0 ? '
+            ' . ($shippingMethod === 'collect' ? '
+            <tr>
+              <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;">Delivery</td>
+              <td style="padding:8px 0 0;color:#22c55e;font-size:0.85rem;text-align:right;font-weight:700;">Collect in person</td>
+            </tr>' : ($shippingCost > 0 ? '
             <tr>
               <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;">Shipping (' . ($shippingMethod === 'economy' ? 'Swiss Post Economy' : 'Swiss Post Priority') . ')</td>
               <td style="padding:8px 0 0;color:#a0a0b8;font-size:0.85rem;text-align:right;">CHF ' . number_format($shippingCost, 2) . '</td>
-            </tr>' : '') . '
+            </tr>' : '')) . '
             <tr>
               <td style="padding:12px 0 0;color:#ffffff;font-weight:700;border-top:1px solid #2a2a3a;">Total</td>
               <td style="padding:12px 0 0;text-align:right;border-top:1px solid #2a2a3a;">
