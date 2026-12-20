@@ -258,41 +258,25 @@ require_once __DIR__ . '/layout.php';
                   </form>
                 <?php endif; ?>
 
-                <form method="POST">
-                  <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
-                  <?php if ($r['featured']): ?>
-                    <button type="submit" name="toggle_featured"
-                      style="background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                      ★ Unfeature
-                    </button>
-                  <?php elseif ($featuredCnt < 3): ?>
-                    <button type="submit" name="toggle_featured"
-                      style="background:#1e1e2e;color:#a78bfa;border:1px solid #a78bfa44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                      ☆ Feature
-                    </button>
-                  <?php else: ?>
-                    <span style="color:var(--text3);font-size:0.75rem;font-style:italic;">3/3 featured</span>
-                  <?php endif; ?>
-                </form>
-
                 <a href="<?= $tpSearchUrl ?>" target="_blank"
                    style="background:#00B67A22;color:#00B67A;border:1px solid #00B67A44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;text-decoration:none;white-space:nowrap;">
                   Search Trustpilot
                 </a>
 
-                <form method="POST">
+                <form method="POST" style="display:flex;flex-direction:column;gap:5px;margin-top:2px;">
                   <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
-                  <?php if ($r['displayed'] ?? 1): ?>
-                    <button type="submit" name="toggle_displayed"
-                      style="background:#22c55e22;color:#22c55e;border:1px solid #22c55e44;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                      ● Visible
-                    </button>
-                  <?php else: ?>
-                    <button type="submit" name="toggle_displayed"
-                      style="background:#3a3a4a;color:#606078;border:1px solid #44445a;padding:5px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                      ○ Hidden
-                    </button>
-                  <?php endif; ?>
+                  <label style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text2);cursor:pointer;white-space:nowrap;">
+                    <input type="checkbox" name="toggle_displayed" onchange="this.form.submit()"
+                      <?= ($r['displayed'] ?? 1) ? 'checked' : '' ?>
+                      style="width:15px;height:15px;cursor:pointer;accent-color:#22c55e;">
+                    Visible
+                  </label>
+                  <label style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--text2);cursor:pointer;white-space:nowrap;<?= $featuredCnt >= 3 && !$r['featured'] ? 'opacity:0.4;pointer-events:none;' : '' ?>">
+                    <input type="checkbox" name="toggle_featured" onchange="this.form.submit()"
+                      <?= $r['featured'] ? 'checked' : '' ?>
+                      style="width:15px;height:15px;cursor:pointer;accent-color:#a78bfa;">
+                    Featured
+                  </label>
                 </form>
               </div>
             </td>
