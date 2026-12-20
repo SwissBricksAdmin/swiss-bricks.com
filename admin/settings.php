@@ -5,7 +5,9 @@ $adminTitle = 'Settings';
 $msg        = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
-    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months', 'trustpilot_url', 'trustpilot_businessunit_id'];
+    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_enabled', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months', 'trustpilot_url', 'trustpilot_businessunit_id'];
+    // Checkbox: if unchecked it won't be in POST — force to '0'
+    if (!isset($_POST['review_voucher_enabled'])) $_POST['review_voucher_enabled'] = '0';
     foreach ($keys as $key) {
         if (isset($_POST[$key])) {
             $val  = $conn->real_escape_string(trim($_POST[$key]));
@@ -77,24 +79,37 @@ require_once __DIR__ . '/layout.php';
 
   </div>
 
-  <!-- Review Voucher -->
+  <!-- Review Reward -->
+  <?php $voucherEnabled = ($settings['review_voucher_enabled'] ?? '1') === '1'; ?>
   <div class="admin-card" style="margin-top:0;">
-    <div class="admin-card-header"><div class="admin-card-title">⭐ Review Voucher</div></div>
-    <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+    <div class="admin-card-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="admin-card-title">⭐ Review Reward</div>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;">
+        <span style="font-size:0.82rem;color:var(--text2);" id="voucher-toggle-label"><?= $voucherEnabled ? 'Voucher enabled' : 'Voucher disabled' ?></span>
+        <div style="position:relative;width:44px;height:24px;">
+          <input type="checkbox" name="review_voucher_enabled" value="1" id="voucher-toggle"
+                 <?= $voucherEnabled ? 'checked' : '' ?>
+                 style="opacity:0;width:0;height:0;position:absolute;">
+          <span id="voucher-toggle-track" style="position:absolute;inset:0;border-radius:24px;background:<?= $voucherEnabled ? '#ED1E28' : '#2a2a3a' ?>;transition:background 0.2s;cursor:pointer;" onclick="document.getElementById('voucher-toggle').click()"></span>
+          <span id="voucher-toggle-thumb" style="position:absolute;top:3px;left:<?= $voucherEnabled ? '23px' : '3px' ?>;width:18px;height:18px;border-radius:50%;background:#fff;transition:left 0.2s;pointer-events:none;"></span>
+        </div>
+      </label>
+    </div>
+    <div id="voucher-fields" style="padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;<?= $voucherEnabled ? '' : 'opacity:0.4;pointer-events:none;' ?>">
       <div class="form-group" style="margin:0;">
         <label>Voucher Amount (CHF)</label>
         <input type="number" step="0.01" min="0" name="review_voucher_amount" class="form-control"
                value="<?= htmlspecialchars($settings['review_voucher_amount'] ?? '5.00') ?>">
-        <small style="color:var(--text3);">Amount credited when a customer leaves a review.</small>
+        <small style="color:var(--text3);">Amount given when a customer leaves a review.</small>
       </div>
       <div class="form-group" style="margin:0;">
         <label>Minimum Order Spend (CHF)</label>
         <input type="number" step="0.01" min="0" name="review_voucher_min_spend" class="form-control"
                value="<?= htmlspecialchars($settings['review_voucher_min_spend'] ?? '100.00') ?>">
-        <small style="color:var(--text3);">Voucher is valid on orders above this amount.</small>
+        <small style="color:var(--text3);">Voucher applies on orders above this amount.</small>
       </div>
       <div class="form-group" style="margin:0;">
-        <label>Voucher Expiry Period</label>
+        <label>Voucher Expiry</label>
         <select name="review_voucher_expiry_months" class="form-control">
           <?php foreach ([1, 3, 6, 9, 12] as $m): ?>
             <option value="<?= $m ?>" <?= (int)($settings['review_voucher_expiry_months'] ?? 6) === $m ? 'selected' : '' ?>>
@@ -102,11 +117,31 @@ require_once __DIR__ . '/layout.php';
             </option>
           <?php endforeach; ?>
         </select>
-        <small style="color:var(--text3);">How long after issue the voucher remains valid.</small>
+        <small style="color:var(--text3);">How long the voucher stays valid after issue.</small>
       </div>
     </div>
-    <div style="padding:0 24px 20px;font-size:0.8rem;color:var(--text3);">When an order is marked <strong>Delivered</strong>, the customer receives an email with a personal review link. After leaving a review, they get a voucher code for the amount above.</div>
+    <div style="padding:0 24px 20px;font-size:0.8rem;color:var(--text3);">
+      When an order is marked <strong>Delivered</strong>, the customer receives a review invite email.
+      <?= $voucherEnabled ? 'With vouchers <strong>enabled</strong>, the email promises a reward and a pending entry appears in <a href="' . BASE_URL . '/admin/reviews.php" style="color:var(--accent);">Reviews</a> for you to approve.' : 'With vouchers <strong>disabled</strong>, the email just asks for feedback — no reward is promised.' ?>
+    </div>
   </div>
+  <script>
+  (function(){
+    var toggle = document.getElementById('voucher-toggle');
+    var track  = document.getElementById('voucher-toggle-track');
+    var thumb  = document.getElementById('voucher-toggle-thumb');
+    var fields = document.getElementById('voucher-fields');
+    var label  = document.getElementById('voucher-toggle-label');
+    toggle.addEventListener('change', function(){
+      var on = this.checked;
+      track.style.background = on ? '#ED1E28' : '#2a2a3a';
+      thumb.style.left       = on ? '23px' : '3px';
+      fields.style.opacity        = on ? '1'    : '0.4';
+      fields.style.pointerEvents  = on ? ''     : 'none';
+      label.textContent = on ? 'Voucher enabled' : 'Voucher disabled';
+    });
+  })();
+  </script>
 
   <!-- Trustpilot -->
   <div class="admin-card" style="margin-top:0;">

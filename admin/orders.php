@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
             } elseif ($status === 'cancelled') {
                 sendOrderCancelledEmail($orow['email'], trim($orow['customer']), $orow['order_number']);
             } elseif ($status === 'delivered' && !$orow['review_invite_sent']) {
+                $voucherEnabled = ($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_enabled'")->fetch_row()[0] ?? '1') === '1';
                 $voucherAmt     = (float)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_amount'")->fetch_row()[0] ?? 5);
                 $minSpend       = (float)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_min_spend'")->fetch_row()[0] ?? 100);
                 $expiryMonths   = (int)($conn->query("SELECT setting_value FROM settings WHERE setting_key='review_voucher_expiry_months'")->fetch_row()[0] ?? 6);
@@ -65,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
                 $token          = generateReviewToken();
                 $safeToken      = $conn->real_escape_string($token);
                 $conn->query("UPDATE orders SET review_token='$safeToken', review_invite_sent=1 WHERE id=$oid");
-                sendReviewInviteEmail($orow['email'], trim($orow['customer']), $orow['order_number'], $token, $voucherAmt, $minSpend, $expiryMonths, $tpUrl);
+                sendReviewInviteEmail($orow['email'], trim($orow['customer']), $orow['order_number'], $token, $voucherAmt, $minSpend, $expiryMonths, $tpUrl, $voucherEnabled);
             }
         }
     }

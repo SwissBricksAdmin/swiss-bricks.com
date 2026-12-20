@@ -947,7 +947,7 @@ function generateReviewToken(): string {
     return bin2hex(random_bytes(32));
 }
 
-function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNumber, string $token, float $voucherAmount, float $minSpend, int $expiryMonths = 6, string $trustpilotUrl = ''): bool {
+function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNumber, string $token, float $voucherAmount, float $minSpend, int $expiryMonths = 6, string $trustpilotUrl = '', bool $voucherEnabled = true): bool {
     require_once __DIR__ . '/mailer.php';
     $firstName      = htmlspecialchars(explode(' ', trim($toName))[0]);
     $reviewUrl      = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
@@ -994,8 +994,9 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
       <tr><td style="padding:36px 40px 32px;text-align:center;">
 
         <!-- Title -->
-        <h1 style="color:#ffffff;font-size:1.8rem;font-weight:900;margin:0 0 28px;font-family:Arial,sans-serif;line-height:1.2;">Get ' . $amountInt . ' CHF off your next order!</h1>
+        <h1 style="color:#ffffff;font-size:1.8rem;font-weight:900;margin:0 0 28px;font-family:Arial,sans-serif;line-height:1.2;">' . ($voucherEnabled ? 'Get ' . $amountInt . ' CHF off your next order!' : 'How was your order?') . '</h1>
 
+        ' . ($voucherEnabled ? '
         <!-- Voucher icon -->
         <div style="margin:0 auto 18px;display:inline-block;">' . $voucherSvg . '</div>
 
@@ -1003,9 +1004,10 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
         <div style="margin:0 0 28px;text-align:center;">
           <span style="font-size:2.1rem;letter-spacing:8px;color:#f59e0b;">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
         </div>
+        ' : '') . '
 
         <!-- Body text -->
-        <p style="color:#a0a0b8;font-size:0.97rem;line-height:1.75;margin:0 0 32px;text-align:left;">Hi <strong style="color:#ffffff;">' . $firstName . '</strong>, your order <strong style="color:#ffffff;">' . htmlspecialchars($orderNumber) . '</strong> has been delivered! We would love to hear what you have to say! Leave a review and receive a <strong style="color:#ED1E28;">CHF ' . $amount . ' gift voucher</strong> off your next order!</p>
+        <p style="color:#a0a0b8;font-size:0.97rem;line-height:1.75;margin:0 0 32px;text-align:left;">Hi <strong style="color:#ffffff;">' . $firstName . '</strong>, your order <strong style="color:#ffffff;">' . htmlspecialchars($orderNumber) . '</strong> has been delivered! ' . ($voucherEnabled ? 'We would love to hear what you have to say! Leave a review and receive a <strong style="color:#ED1E28;">CHF ' . $amount . ' gift voucher</strong> off your next order!' : 'We\'d love to hear your feedback — it only takes a minute and helps others discover us.') . '</p>
 
         <!-- CTA buttons -->
         ' . ($trustpilotUrl ? '
@@ -1024,7 +1026,12 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
         ') . '
 
         <!-- Fine print -->
-        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">' . ($trustpilotUrl ? 'To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot. Please use the same name on Trustpilot as your SwissBricks account (<strong style="color:#666680;">' . $firstName . '</strong>) so we can verify your review.' : 'Leave a review to receive your CHF ' . $amount . ' voucher.') . ' Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '. This link is personal to your order and expires after one use.</p>
+        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">' . ($voucherEnabled
+            ? ($trustpilotUrl
+                ? 'To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot. Please use the same name on Trustpilot as your SwissBricks account (<strong style="color:#666680;">' . $firstName . '</strong>) so we can verify your review. Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '.'
+                : 'Leave a review to receive your CHF ' . $amount . ' voucher. Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '.')
+            . ' This link is personal to your order and expires after one use.'
+            : 'This link is personal to your order and expires after one use.') . '</p>
 
       </td></tr>
     </table>
@@ -1032,5 +1039,8 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
   </td></tr>
 </table></td></tr></table>
 </body></html>';
-    return sendMail($toEmail, $toName, 'Get CHF ' . $amount . ' off — leave a review for your SwissBricks order!', $html);
+    $subject = $voucherEnabled
+        ? 'Get CHF ' . $amount . ' off — leave a review for your SwissBricks order!'
+        : 'How was your SwissBricks order ' . $orderNumber . '?';
+    return sendMail($toEmail, $toName, $subject, $html);
 }
