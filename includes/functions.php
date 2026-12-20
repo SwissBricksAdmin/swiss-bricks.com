@@ -947,13 +947,15 @@ function generateReviewToken(): string {
     return bin2hex(random_bytes(32));
 }
 
-function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNumber, string $token, float $voucherAmount, float $minSpend, int $expiryMonths = 6): bool {
+function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNumber, string $token, float $voucherAmount, float $minSpend, int $expiryMonths = 6, string $trustpilotUrl = ''): bool {
     require_once __DIR__ . '/mailer.php';
     $firstName      = htmlspecialchars(explode(' ', trim($toName))[0]);
     $reviewUrl      = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
                       . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')
                       . BASE_URL . '/pages/review.php?token=' . $token;
-    $trustpilotUrl  = 'https://www.trustpilot.com/evaluate/swiss-bricks.com?email=' . urlencode($toEmail) . '&name=' . urlencode(trim($toName));
+    if ($trustpilotUrl) {
+        $trustpilotUrl = rtrim($trustpilotUrl, '/') . '?email=' . urlencode($toEmail) . '&name=' . urlencode(trim($toName));
+    }
     $amountInt      = (fmod($voucherAmount, 1.0) === 0.0) ? (int)$voucherAmount : number_format($voucherAmount, 2);
     $amount         = number_format($voucherAmount, 2);
     $minStr         = number_format($minSpend, 2);
@@ -1005,7 +1007,8 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
         <!-- Body text -->
         <p style="color:#a0a0b8;font-size:0.97rem;line-height:1.75;margin:0 0 32px;text-align:left;">Hi <strong style="color:#ffffff;">' . $firstName . '</strong>, your order <strong style="color:#ffffff;">' . htmlspecialchars($orderNumber) . '</strong> has been delivered! We would love to hear what you have to say! Leave a review and receive a <strong style="color:#ED1E28;">CHF ' . $amount . ' gift voucher</strong> off your next order!</p>
 
-        <!-- Two CTA buttons -->
+        <!-- CTA buttons -->
+        ' . ($trustpilotUrl ? '
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
             <td width="48%" style="padding-right:6px;">
@@ -1016,10 +1019,12 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
               <a href="' . $trustpilotUrl . '" style="display:block;background:#00B67A;color:#ffffff;text-decoration:none;padding:14px 10px;border-radius:12px;font-weight:800;font-size:0.92rem;font-family:Arial,sans-serif;text-align:center;">' . $tpIcon . 'Review on Trustpilot</a>
             </td>
           </tr>
-        </table>
+        </table>' : '
+        <a href="' . $reviewUrl . '" style="display:block;background:#ED1E28;color:#ffffff;text-decoration:none;padding:14px 10px;border-radius:12px;font-weight:800;font-size:0.92rem;font-family:Arial,sans-serif;text-align:center;">Leave a Review &rarr;</a>
+        ') . '
 
         <!-- Fine print -->
-        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot. Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '. This link is personal to your order and expires after one use.</p>
+        <p style="color:#44445a;font-size:0.75rem;margin:24px 0 0;text-align:center;line-height:1.6;">' . ($trustpilotUrl ? 'To receive your CHF ' . $amount . ' voucher, a review must be left both on our website and on Trustpilot.' : 'Leave a review to receive your CHF ' . $amount . ' voucher.') . ' Voucher is valid for ' . $expiryMonths . ' month' . ($expiryMonths > 1 ? 's' : '') . ' from date of issue and on orders over CHF ' . $minStr . '. This link is personal to your order and expires after one use.</p>
 
       </td></tr>
     </table>

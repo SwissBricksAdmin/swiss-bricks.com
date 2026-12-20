@@ -5,7 +5,7 @@ $adminTitle = 'Settings';
 $msg        = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
-    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months'];
+    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months', 'trustpilot_url', 'trustpilot_businessunit_id'];
     foreach ($keys as $key) {
         if (isset($_POST[$key])) {
             $val  = $conn->real_escape_string(trim($_POST[$key]));
@@ -106,6 +106,25 @@ require_once __DIR__ . '/layout.php';
       </div>
     </div>
     <div style="padding:0 24px 20px;font-size:0.8rem;color:var(--text3);">When an order is marked <strong>Delivered</strong>, the customer receives an email with a personal review link. After leaving a review, they get a voucher code for the amount above.</div>
+  </div>
+
+  <!-- Trustpilot -->
+  <div class="admin-card" style="margin-top:0;">
+    <div class="admin-card-header"><div class="admin-card-title">⭐ Trustpilot</div></div>
+    <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="form-group" style="margin:0;">
+        <label>Trustpilot Review URL</label>
+        <input type="url" name="trustpilot_url" class="form-control" placeholder="https://www.trustpilot.com/review/swiss-bricks.com"
+               value="<?= htmlspecialchars($settings['trustpilot_url'] ?? '') ?>">
+        <small style="color:var(--text3);">Added as a second button in the review invite email.</small>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Trustpilot Business Unit ID</label>
+        <input type="text" name="trustpilot_businessunit_id" class="form-control" placeholder="e.g. 64a1b2c3d4e5f6a7b8c9d0e1"
+               value="<?= htmlspecialchars($settings['trustpilot_businessunit_id'] ?? '') ?>">
+        <small style="color:var(--text3);">Found in Trustpilot Business → Integrations. Used to show the star rating widget on the site.</small>
+      </div>
+    </div>
   </div>
 
   <!-- Stripe test cards reference -->

@@ -1,5 +1,6 @@
 # Credentials — never commit
 .env
+.env.production
 
 # macOS
 .DS_Store
@@ -20,6 +21,9 @@ email_preview_review.php
 .claude/
 CLAUDE.md
 Gadget Shop Prompt.pdf
+
+# Brand assets — transfer to server separately
+brand_assets/
 
 # Uploaded files — transfer separately; keep directory structure via .gitkeep
 uploads/**
