@@ -321,7 +321,7 @@ require_once __DIR__ . '/../includes/header.php';
 
           <label class="payment-method-card" style="cursor:pointer;">
             <input type="radio" name="shipping_service" value="economy" id="ship-economy"
-              <?= $selectedService === 'economy' ? 'checked' : '' ?> onchange="updateShippingTotal()">
+              <?= $selectedService === 'economy' ? 'checked' : '' ?>>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?= $economyIcon ?></svg>
             <div style="flex:1;">
               <div style="font-weight:700;"><?= $economyLabel ?></div>
@@ -332,7 +332,7 @@ require_once __DIR__ . '/../includes/header.php';
 
           <label class="payment-method-card" style="cursor:pointer;margin-top:8px;">
             <input type="radio" name="shipping_service" value="priority" id="ship-priority"
-              <?= $selectedService === 'priority' ? 'checked' : '' ?> onchange="updateShippingTotal()">
+              <?= $selectedService === 'priority' ? 'checked' : '' ?>>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?= $priorityIcon ?></svg>
             <div style="flex:1;">
               <div style="font-weight:700;"><?= $priorityLabel ?></div>
@@ -343,7 +343,7 @@ require_once __DIR__ . '/../includes/header.php';
 
           <label class="payment-method-card" style="cursor:pointer;margin-top:8px;">
             <input type="radio" name="shipping_service" value="collect" id="ship-collect"
-              <?= $selectedService === 'collect' ? 'checked' : '' ?> onchange="updateShippingTotal()">
+              <?= $selectedService === 'collect' ? 'checked' : '' ?>>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <div style="flex:1;">
               <div style="font-weight:700;">Collect in person - Küsnacht ZH, 8700</div>
@@ -467,13 +467,27 @@ function updateShippingTotal() {
   updateTotals();
 }
 
-// Mark address fields as conditionally required
 document.addEventListener('DOMContentLoaded', function() {
   var fields = ['street', 'postal_code', 'city', 'country'];
   fields.forEach(function(name) {
     var el = document.querySelector('[name="' + name + '"]');
     if (el) el.setAttribute('data-required', '1');
   });
+  // Use form-level listener so clicks on labels reliably trigger updates (Safari fix)
+  var form = document.getElementById('checkout-form');
+  if (form) {
+    form.addEventListener('change', function(e) {
+      if (e.target.name === 'shipping_service') updateShippingTotal();
+    });
+    // Also listen for clicks on the labels as a fallback
+    form.addEventListener('click', function(e) {
+      var label = e.target.closest('label');
+      if (label) {
+        var radio = label.querySelector('input[name="shipping_service"]');
+        if (radio) setTimeout(updateShippingTotal, 0);
+      }
+    });
+  }
   updateShippingTotal();
 });
 
