@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/functions.php';
 $adminTitle = 'Products';
 
 $msg   = $_GET['saved'] ?? '';
-$error = '';
+$error = $_GET['error'] ?? '';
 
 // Auto-clear expired deals
 $conn->query("UPDATE products SET deal_price = NULL, deal_end = NULL WHERE deal_end IS NOT NULL AND deal_end <= NOW()");
@@ -12,8 +12,14 @@ $conn->query("UPDATE products SET deal_price = NULL, deal_end = NULL WHERE deal_
 // Delete
 if (isset($_GET['delete'])) {
     $id = (int)$_GET['delete'];
-    $conn->query("DELETE FROM products WHERE id=$id");
-    $msg = 'Product deleted.';
+    $conn->query("DELETE FROM product_images WHERE product_id=$id");
+    try {
+        $conn->query("DELETE FROM products WHERE id=$id");
+        header('Location: ' . BASE_URL . '/admin/products.php?saved=' . urlencode('Product deleted.'));
+    } catch (\mysqli_sql_exception $e) {
+        header('Location: ' . BASE_URL . '/admin/products.php?error=' . urlencode('Cannot delete: this product has associated orders. Remove the orders first.'));
+    }
+    exit;
 }
 
 // Add / Edit
