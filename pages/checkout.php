@@ -299,7 +299,7 @@ require_once __DIR__ . '/../includes/header.php';
           </div>
 
           <?php if ($shippingPriority['missing_data']): ?>
-            <div style="padding:12px 16px;background:rgba(237,30,40,0.08);border:1px solid rgba(237,30,40,0.2);border-radius:8px;font-size:0.85rem;color:var(--text2);">
+            <div id="shipping-warning" style="padding:12px 16px;background:rgba(237,30,40,0.08);border:1px solid rgba(237,30,40,0.2);border-radius:8px;font-size:0.85rem;color:var(--text2);">
               Some products are missing weight/dimension data. Shipping cost will be confirmed after ordering.
             </div>
           <?php endif; ?>
@@ -456,10 +456,11 @@ function updateShippingTotal() {
   var isCollect = sel && sel.value === 'collect';
   var addrSection = document.getElementById('shipping-address-section');
   addrSection.style.display = isCollect ? 'none' : '';
-  // Remove/restore required on address fields
   addrSection.querySelectorAll('[data-required]').forEach(function(el) {
     el.required = !isCollect;
   });
+  var warning = document.getElementById('shipping-warning');
+  if (warning) warning.style.display = isCollect ? 'none' : '';
   updateTotals();
 }
 
