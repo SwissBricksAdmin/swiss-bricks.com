@@ -760,11 +760,12 @@ function getStarRating($rating = 5) {
 
 function getStatusBadge($status) {
     $map = [
-        'pending'    => ['#6b7280', 'Pending'],
-        'processing' => ['#3b82f6', 'Processing'],
-        'shipped'    => ['#8b5cf6', 'Shipped'],
-        'delivered'  => ['#10b981', 'Delivered'],
-        'cancelled'  => ['#ef4444', 'Cancelled'],
+        'pending'            => ['#6b7280', 'Pending'],
+        'processing'         => ['#3b82f6', 'Processing'],
+        'shipped'            => ['#8b5cf6', 'Shipped'],
+        'delivered'          => ['#10b981', 'Delivered'],
+        'cancelled'          => ['#ef4444', 'Cancelled'],
+        'cancelled_refunded' => ['#f97316', 'Cancelled & Refunded'],
     ];
     [$color, $label] = $map[$status] ?? ['#6b7280', ucfirst($status)];
     return "<span style='background:{$color}22;color:{$color};padding:3px 10px;border-radius:20px;font-size:0.78rem;font-weight:600;'>{$label}</span>";
@@ -848,6 +849,41 @@ function sendOrderCancelledEmail(string $toEmail, string $toName, string $orderN
 </table></td></tr></table>
 </body></html>';
     return sendMail($toEmail, $toName, 'Your SwissBricks order ' . $orderNumber . ' has been cancelled', $html);
+}
+
+function sendOrderCancelledRefundedEmail(string $toEmail, string $toName, string $orderNumber): bool {
+    require_once __DIR__ . '/mailer.php';
+    $firstName = htmlspecialchars(explode(' ', trim($toName))[0]);
+    $uid  = uniqid('sb_refunded_', true);
+    $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#0a0a0f;font-family:Arial,sans-serif;">
+<!-- ' . $uid . ' -->
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 20px;">
+<table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;">
+  <tr><td style="background:#16161f;border-radius:20px;overflow:hidden;border:1px solid #2a2a3a;">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="background:#ED1E28;padding:24px 32px;">
+        <span style="color:#fff;font-weight:800;font-size:1.3rem;font-family:Arial,sans-serif;letter-spacing:-0.02em;">Swiss<span style="opacity:0.85;">Bricks</span></span>
+      </td></tr>
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="padding:32px 36px;">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="display:inline-block;background:#f97316;border-radius:50%;width:64px;height:64px;line-height:64px;font-size:2rem;text-align:center;color:#fff;">↩</div>
+        </div>
+        <h1 style="color:#fff;font-size:1.5rem;font-weight:900;margin:0 0 12px;text-align:center;font-family:Arial,sans-serif;">Order Cancelled &amp; Refunded</h1>
+        <p style="color:#a0a0b8;font-size:0.95rem;line-height:1.75;margin:0 0 24px;text-align:center;">Hi <strong style="color:#fff;">' . $firstName . '</strong>, your order <strong style="color:#fff;">' . htmlspecialchars($orderNumber) . '</strong> has been cancelled and a refund has been issued.</p>
+        <div style="background:#0a0a0f;border-radius:12px;padding:18px 20px;margin-bottom:24px;border:1px solid #2a2a3a;text-align:center;">
+          <div style="font-size:0.72rem;color:#555570;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Order Number</div>
+          <div style="font-family:monospace;font-size:1.2rem;font-weight:900;color:#ED1E28;letter-spacing:0.08em;">' . htmlspecialchars($orderNumber) . '</div>
+        </div>
+        <p style="color:#a0a0b8;font-size:0.85rem;line-height:1.7;margin:0 0 24px;text-align:center;">Your refund has been processed back to your original payment method. Please allow 5–10 business days for the amount to appear, depending on your bank.</p>
+        <p style="font-size:0.72rem;color:#44445a;margin:0;text-align:center;">SwissBricks &mdash; Swiss LEGO Specialist</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table></td></tr></table>
+</body></html>';
+    return sendMail($toEmail, $toName, 'Your SwissBricks order ' . $orderNumber . ' has been cancelled & refunded', $html);
 }
 
 function sendAdminReviewNotification(string $customerName, string $customerEmail, string $orderNumber, int $rating, string $reviewText): bool {

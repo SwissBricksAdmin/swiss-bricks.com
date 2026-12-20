@@ -16,8 +16,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_tracking'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     $oid    = (int)$_POST['order_id'];
     $status = $conn->real_escape_string($_POST['status']);
-    $allowed = ['pending','paid','processing','shipped','delivered','cancelled'];
+    $allowed = ['pending','paid','processing','shipped','delivered','cancelled','cancelled_refunded'];
     if (in_array($status, $allowed)) {
+
+        if ($status === 'cancelled_refunded') {
+            // Attempt Stripe refund before updating status
+            $orow = $conn->query("SELECT o.*, CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,'')) AS customer, u.email FROM orders o LEFT JOIN users u ON o.user_id=u.id WHERE o.id=$oid")->fetch_assoc();
+            if ($orow && !empty($orow['stripe_session_id'])) {
+                require_once __DIR__ . '/../vendor/autoload.php';
+                \Stripe\Stripe::setApiKey(trim($_ENV['STRIPE_SECRET_KEY']));
+                try {
+                    $session = \Stripe\Checkout\Session::retrieve($orow['stripe_session_id']);
+                    if (!empty($session->payment_intent)) {
+                        \Stripe\Refund::create(['payment_intent' => $session->payment_intent]);
+                    }
+                    $conn->query("UPDATE orders SET status='cancelled_refunded' WHERE id=$oid");
+                    if (!empty($orow['email'])) {
+                        sendOrderCancelledRefundedEmail($orow['email'], trim($orow['customer']), $orow['order_number']);
+                    }
+                    header('Location: ' . BASE_URL . '/admin/orders.php?updated=1');
+                } catch (\Exception $e) {
+                    header('Location: ' . BASE_URL . '/admin/orders.php?refund_error=' . urlencode($e->getMessage()));
+                }
+            } else {
+                // No Stripe session (e.g. bank transfer) — just cancel without refund
+                $conn->query("UPDATE orders SET status='cancelled' WHERE id=$oid");
+                if ($orow && !empty($orow['email'])) {
+                    sendOrderCancelledEmail($orow['email'], trim($orow['customer']), $orow['order_number']);
+                }
+                header('Location: ' . BASE_URL . '/admin/orders.php?updated=1&refund_skipped=1');
+            }
+            exit;
+        }
+
         $conn->query("UPDATE orders SET status='$status' WHERE id=$oid");
         $orow = $conn->query("SELECT o.*, CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,'')) AS customer, u.email FROM orders o LEFT JOIN users u ON o.user_id=u.id WHERE o.id=$oid")->fetch_assoc();
 
@@ -54,7 +85,10 @@ require_once __DIR__ . '/layout.php';
 ?>
 
 <?php if (isset($_GET['updated'])): ?>
-  <div class="alert alert-success">Order status updated.</div>
+  <div class="alert alert-success"><?= isset($_GET['refund_skipped']) ? 'Order cancelled (no Stripe payment found — no refund issued).' : 'Order status updated.' ?></div>
+<?php endif; ?>
+<?php if (isset($_GET['refund_error'])): ?>
+  <div class="alert alert-error">Stripe refund failed: <?= htmlspecialchars($_GET['refund_error']) ?></div>
 <?php endif; ?>
 
 <div class="admin-card">
@@ -103,8 +137,8 @@ require_once __DIR__ . '/layout.php';
             <input type="hidden" name="order_id" value="<?= $o['id'] ?>">
             <input type="hidden" name="update_status" value="1">
             <select name="status" class="status-select" onclick="event.stopPropagation()">
-              <?php foreach (['processing','shipped','delivered','cancelled'] as $s): ?>
-                <option value="<?= $s ?>" <?= $o['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+              <?php foreach (['processing','shipped','delivered','cancelled','cancelled_refunded'] as $s): ?>
+                <option value="<?= $s ?>" <?= $o['status'] === $s ? 'selected' : '' ?>><?= $s === 'cancelled_refunded' ? 'Cancelled & Refund' : ucfirst($s) ?></option>
               <?php endforeach; ?>
             </select>
             <button type="submit" class="btn btn-outline btn-xs" onclick="event.stopPropagation()">Save</button>
