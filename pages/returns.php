@@ -18,14 +18,14 @@ require_once __DIR__ . '/../includes/header.php';
     </section>
 
     <section>
-      <h2 style="font-size:1.1rem;font-weight:700;color:var(--text1);margin-bottom:12px;">Defective or Damaged Items</h2>
-      <p>If your order arrives damaged or defective, please contact us within <strong style="color:var(--text1);">14 days</strong> of receipt at <a href="mailto:info@swiss-bricks.com" style="color:var(--accent);text-decoration:none;">info@swiss-bricks.com</a> with a photo of the damage. We will arrange a replacement or full refund at no cost to you.</p>
+      <h2 style="font-size:1.1rem;font-weight:700;color:var(--text1);margin-bottom:12px;">No Returns or Exchanges</h2>
+      <p>Due to the nature of our products — rare and retired LEGO sets in original sealed packaging — we do not accept returns or exchanges. All sales are final. The condition and authenticity of the original packaging is essential to the value of these sets, so we cannot accept items back once dispatched.</p>
+      <p style="margin-top:12px;">If you have ordered the wrong item, please contact us <strong style="color:var(--text1);">before your order is dispatched</strong> and we will do our best to help.</p>
     </section>
 
     <section>
-      <h2 style="font-size:1.1rem;font-weight:700;color:var(--text1);margin-bottom:12px;">Change of Mind</h2>
-      <p>Because our inventory consists of rare and retired LEGO sets — many of which are limited — we are unable to accept returns for change of mind. All sales are final once dispatched.</p>
-      <p style="margin-top:12px;">If you have ordered the wrong item, please contact us <strong style="color:var(--text1);">before your order is dispatched</strong> and we will do our best to help.</p>
+      <h2 style="font-size:1.1rem;font-weight:700;color:var(--text1);margin-bottom:12px;">Damaged in Transit</h2>
+      <p>If your order arrives with significant shipping damage, please contact us within <strong style="color:var(--text1);">48 hours</strong> of receipt at <a href="mailto:info@swiss-bricks.com" style="color:var(--accent);text-decoration:none;">info@swiss-bricks.com</a> with photos. We will assess each case individually.</p>
     </section>
 
     <section>
