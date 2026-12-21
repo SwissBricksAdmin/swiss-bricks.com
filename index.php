@@ -30,7 +30,6 @@ $cats = $conn->query("SELECT c.*, COUNT(p.id) AS product_count FROM categories c
 // Trustpilot settings
 $tpBusinessUnitId  = (string)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_businessunit_id'")->fetch_row()[0] ?? '');
 $tpScore           = (string)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_score'")->fetch_row()[0] ?? '');
-$tpReviewCount     = (int)($conn->query("SELECT setting_value FROM settings WHERE setting_key='trustpilot_review_count'")->fetch_row()[0] ?? 0);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -77,11 +76,10 @@ require_once __DIR__ . '/includes/header.php';
 
 <?php if ($tpScore && (float)$tpScore > 0): ?>
 <?php
-  $scoreFloat  = (float)$tpScore;
-  $fullStars   = floor($scoreFloat);
-  $halfStar    = ($scoreFloat - $fullStars) >= 0.3;
-  $emptyStars  = 5 - $fullStars - ($halfStar ? 1 : 0);
-  $reviewLabel = $tpReviewCount ? number_format($tpReviewCount) . ' reviews' : 'reviews';
+  $scoreFloat = (float)$tpScore;
+  $fullStars  = floor($scoreFloat);
+  $halfStar   = ($scoreFloat - $fullStars) >= 0.3;
+  $emptyStars = 5 - $fullStars - ($halfStar ? 1 : 0);
 ?>
 <section style="background:#0d0d14;padding:20px 0 28px;border-bottom:1px solid rgba(255,255,255,0.06);">
   <div style="max-width:900px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;">
@@ -104,10 +102,7 @@ require_once __DIR__ . '/includes/header.php';
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#dcdce6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         <?php endfor; ?>
       </div>
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <span style="color:#fff;font-weight:800;font-size:1.1rem;"><?= htmlspecialchars($tpScore) ?></span>
-        <span style="color:rgba(255,255,255,0.4);font-size:0.78rem;"><?= $reviewLabel ?></span>
-      </div>
+      <span style="color:#fff;font-weight:800;font-size:1.1rem;"><?= htmlspecialchars($tpScore) ?></span>
     </a>
   </div>
 </section>
