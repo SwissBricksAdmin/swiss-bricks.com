@@ -75,6 +75,44 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </section>
 
+<?php if ($tpScore && (float)$tpScore > 0): ?>
+<?php
+  $scoreFloat  = (float)$tpScore;
+  $fullStars   = floor($scoreFloat);
+  $halfStar    = ($scoreFloat - $fullStars) >= 0.3;
+  $emptyStars  = 5 - $fullStars - ($halfStar ? 1 : 0);
+  $reviewLabel = $tpReviewCount ? number_format($tpReviewCount) . ' reviews' : 'reviews';
+?>
+<section style="background:#0d0d14;padding:20px 0 28px;border-bottom:1px solid rgba(255,255,255,0.06);">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;">
+    <span style="color:rgba(255,255,255,0.3);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;">Verified on</span>
+    <a href="https://www.trustpilot.com/review/swiss-bricks.com" target="_blank" rel="noopener"
+       style="display:flex;align-items:center;gap:14px;text-decoration:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 20px;transition:border-color 0.2s;"
+       onmouseover="this.style.borderColor='rgba(0,182,122,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+      <svg width="96" height="22" viewBox="0 0 110 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12.5 0L15.3 8.6H24.4L17.1 13.9L19.8 22.5L12.5 17.2L5.2 22.5L7.9 13.9L0.6 8.6H9.7L12.5 0Z" fill="#00B67A"/>
+        <text x="28" y="18" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="-0.3">Trustpilot</text>
+      </svg>
+      <div style="display:flex;gap:3px;align-items:center;">
+        <?php for ($i = 0; $i < $fullStars; $i++): ?>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#00B67A"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <?php endfor; ?>
+        <?php if ($halfStar): ?>
+          <svg width="22" height="22" viewBox="0 0 24 24"><defs><linearGradient id="hg"><stop offset="50%" stop-color="#00B67A"/><stop offset="50%" stop-color="#dcdce6"/></linearGradient></defs><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="url(#hg)"/></svg>
+        <?php endif; ?>
+        <?php for ($i = 0; $i < $emptyStars; $i++): ?>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#dcdce6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <?php endfor; ?>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:6px;">
+        <span style="color:#fff;font-weight:800;font-size:1.1rem;"><?= htmlspecialchars($tpScore) ?></span>
+        <span style="color:rgba(255,255,255,0.4);font-size:0.78rem;"><?= $reviewLabel ?></span>
+      </div>
+    </a>
+  </div>
+</section>
+<?php endif; ?>
+
 <!-- ── Feature strip ── -->
 <div class="feature-strip">
   <div class="container">
@@ -333,45 +371,5 @@ if ($deal && !empty($deal['deal_end'])) {
 }
 ?>
 
-<?php if ($tpScore): ?>
-<?php
-  $scoreFloat  = (float)$tpScore;
-  $fullStars   = floor($scoreFloat);
-  $halfStar    = ($scoreFloat - $fullStars) >= 0.3;
-  $emptyStars  = 5 - $fullStars - ($halfStar ? 1 : 0);
-  $reviewLabel = $tpReviewCount ? number_format($tpReviewCount) . ' reviews' : 'reviews';
-?>
-<section style="background:#0d0d14;padding:32px 0;border-top:1px solid rgba(255,255,255,0.06);">
-  <div style="max-width:900px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;">
-    <span style="color:rgba(255,255,255,0.35);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;">Trusted by customers across Switzerland</span>
-    <a href="https://www.trustpilot.com/review/swiss-bricks.com" target="_blank" rel="noopener"
-       style="display:flex;align-items:center;gap:14px;text-decoration:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 20px;transition:border-color 0.2s;"
-       onmouseover="this.style.borderColor='rgba(0,182,122,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
-      <!-- Trustpilot logo -->
-      <svg width="96" height="22" viewBox="0 0 110 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12.5 0L15.3 8.6H24.4L17.1 13.9L19.8 22.5L12.5 17.2L5.2 22.5L7.9 13.9L0.6 8.6H9.7L12.5 0Z" fill="#00B67A"/>
-        <text x="28" y="18" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="-0.3">Trustpilot</text>
-      </svg>
-      <!-- Stars -->
-      <div style="display:flex;gap:3px;align-items:center;">
-        <?php for ($i = 0; $i < $fullStars; $i++): ?>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="#00B67A"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        <?php endfor; ?>
-        <?php if ($halfStar): ?>
-          <svg width="22" height="22" viewBox="0 0 24 24"><defs><linearGradient id="hg"><stop offset="50%" stop-color="#00B67A"/><stop offset="50%" stop-color="#dcdce6"/></linearGradient></defs><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="url(#hg)"/></svg>
-        <?php endif; ?>
-        <?php for ($i = 0; $i < $emptyStars; $i++): ?>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="#dcdce6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        <?php endfor; ?>
-      </div>
-      <!-- Score + count -->
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <span style="color:#fff;font-weight:800;font-size:1.1rem;"><?= htmlspecialchars($tpScore) ?></span>
-        <span style="color:rgba(255,255,255,0.4);font-size:0.78rem;"><?= $reviewLabel ?></span>
-      </div>
-    </a>
-  </div>
-</section>
-<?php endif; ?>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
