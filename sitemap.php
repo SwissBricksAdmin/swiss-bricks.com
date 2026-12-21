@@ -1,8 +1,12 @@
 <?php
+ob_start();
+error_reporting(0);
+ini_set('display_errors', 0);
 require_once __DIR__ . '/includes/db.php';
 
 $base = 'https://swiss-bricks.com';
 
+ob_end_clean();
 header('Content-Type: application/xml; charset=utf-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 ?>
