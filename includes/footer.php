@@ -10,6 +10,7 @@
       <h4>Explore</h4>
       <a href="<?= BASE_URL ?>/pages/shop.php">All Sets</a>
       <a href="<?= BASE_URL ?>/#deal-of-the-day" class="footer-deal-link">Sale</a>
+      <a href="<?= BASE_URL ?>/pages/returns.php">Returns Policy</a>
     </div>
 
     <div class="footer-col">
