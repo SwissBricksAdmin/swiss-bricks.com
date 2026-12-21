@@ -5,7 +5,7 @@ $adminTitle = 'Settings';
 $msg        = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
-    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_enabled', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months', 'trustpilot_url', 'trustpilot_businessunit_id'];
+    $keys = ['active_currency', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'review_voucher_enabled', 'review_voucher_amount', 'review_voucher_min_spend', 'review_voucher_expiry_months', 'trustpilot_url', 'trustpilot_businessunit_id', 'trustpilot_score', 'trustpilot_review_count'];
     // Checkbox: if unchecked it won't be in POST — force to '0'
     if (!isset($_POST['review_voucher_enabled'])) $_POST['review_voucher_enabled'] = '0';
     foreach ($keys as $key) {
@@ -157,7 +157,19 @@ require_once __DIR__ . '/layout.php';
         <label>Trustpilot Business Unit ID</label>
         <input type="text" name="trustpilot_businessunit_id" class="form-control" placeholder="e.g. 64a1b2c3d4e5f6a7b8c9d0e1"
                value="<?= htmlspecialchars($settings['trustpilot_businessunit_id'] ?? '') ?>">
-        <small style="color:var(--text3);">Found in Trustpilot Business → Integrations. Used to show the star rating widget on the site.</small>
+        <small style="color:var(--text3);">Found in Trustpilot Business → Integrations.</small>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Trustpilot Score</label>
+        <input type="number" step="0.1" min="1" max="5" name="trustpilot_score" class="form-control" placeholder="e.g. 4.8"
+               value="<?= htmlspecialchars($settings['trustpilot_score'] ?? '') ?>">
+        <small style="color:var(--text3);">Your current TrustScore (1–5). Update this manually from your Trustpilot dashboard.</small>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Trustpilot Review Count</label>
+        <input type="number" min="0" name="trustpilot_review_count" class="form-control" placeholder="e.g. 142"
+               value="<?= htmlspecialchars($settings['trustpilot_review_count'] ?? '') ?>">
+        <small style="color:var(--text3);">Total number of Trustpilot reviews. Update manually.</small>
       </div>
     </div>
   </div>
