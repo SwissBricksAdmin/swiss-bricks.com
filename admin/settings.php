@@ -161,7 +161,7 @@ require_once __DIR__ . '/layout.php';
       </div>
       <div class="form-group" style="margin:0;">
         <label>Trustpilot Score</label>
-        <input type="number" step="0.1" min="1" max="5" name="trustpilot_score" class="form-control" placeholder="e.g. 4.8"
+        <input type="number" step="0.1" min="0" max="5" name="trustpilot_score" class="form-control" placeholder="e.g. 4.8"
                value="<?= htmlspecialchars($settings['trustpilot_score'] ?? '') ?>">
         <small style="color:var(--text3);">Your current TrustScore (1–5). Update this manually from your Trustpilot dashboard.</small>
       </div>
