@@ -28,7 +28,15 @@ echo '<?xml version="1.0" encoding="UTF-8"?>';
 <?php while ($p = $products->fetch_assoc()):
     $hasDeal  = !empty($p['deal_price']) && (empty($p['deal_end']) || strtotime($p['deal_end']) > time());
     $price    = $hasDeal ? (float)$p['deal_price'] : (float)$p['price'];
-    $imageUrl = !empty($p['image_url']) ? $p['image_url'] : '';
+    $rawImg   = $p['image_url'] ?? '';
+    if (str_starts_with($rawImg, 'http')) {
+        $imageUrl = $rawImg;
+    } elseif ($rawImg !== '') {
+        // Strip local MAMP prefix e.g. /swissbricks/uploads/... → /uploads/...
+        $imageUrl = $base . preg_replace('#^/swissbricks#', '', $rawImg);
+    } else {
+        $imageUrl = '';
+    }
     $desc     = !empty($p['description']) ? strip_tags($p['description']) : $p['name'] . ' — sealed in original packaging.';
     $link     = $base . '/pages/product.php?slug=' . urlencode($p['slug']);
 ?>
