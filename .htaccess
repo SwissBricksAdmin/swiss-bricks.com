@@ -1,3 +1,18 @@
+RewriteEngine On
+RewriteRule ^products/([^/]+)/?$ /pages/product.php?slug=$1 [L,QSA]
+RewriteRule ^shop/([^/]+)/?$ /pages/shop.php?cat=$1 [L,QSA]
+RewriteRule ^shop/?$ /pages/shop.php [L,QSA]
+RewriteRule ^cart/?$ /pages/cart.php [L,QSA]
+RewriteRule ^checkout/?$ /pages/checkout.php [L,QSA]
+RewriteRule ^account/?$ /pages/myaccount.php [L,QSA]
+RewriteRule ^login/?$ /pages/login.php [L,QSA]
+RewriteRule ^register/?$ /pages/register.php [L,QSA]
+RewriteRule ^returns/?$ /pages/returns.php [L,QSA]
+RewriteRule ^forgot-password/?$ /pages/forgot_password.php [L,QSA]
+RewriteRule ^reset-password/?$ /pages/reset_password.php [L,QSA]
+RewriteRule ^review/([^/]+)/?$ /pages/review.php?token=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
 # Block direct access to sensitive files
 <FilesMatch "^\.env">
     Order allow,deny

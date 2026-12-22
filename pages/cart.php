@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/functions.php';
 // Server-side remove fallback
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_id'])) {
     removeFromCart((int)$_POST['remove_id']);
-    header('Location: ' . BASE_URL . '/pages/cart.php');
+    header('Location: ' . url_cart());
     exit;
 }
 
@@ -37,7 +37,7 @@ require_once __DIR__ . '/../includes/header.php';
       </svg>
       <h2 style="margin-bottom:12px;">Your cart is empty</h2>
       <p>Looks like you haven't added any LEGO sets yet.</p>
-      <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary" style="margin-top:24px;">Start Shopping</a>
+      <a href="<?= BASE_URL ?>/shop" class="btn btn-primary" style="margin-top:24px;">Start Shopping</a>
     </div>
   <?php else: ?>
     <div class="cart-layout">
@@ -62,7 +62,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <img src="<?= htmlspecialchars($item['image_url']) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="cart-thumb">
                     <div>
                       <div class="cart-product-name">
-                        <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $item['slug'] ?>"><?= htmlspecialchars($item['name']) ?></a>
+                        <a href="<?= BASE_URL ?>/products/<?= $item['slug'] ?>"><?= htmlspecialchars($item['name']) ?></a>
                       </div>
                       <?php if (!empty($item['is_preorder'])): ?>
                         <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(237,30,40,0.12);color:var(--accent);border:1px solid rgba(237,30,40,0.3);border-radius:4px;padding:2px 7px;font-size:0.7rem;font-weight:700;letter-spacing:0.05em;margin-bottom:2px;">PRE-ORDER</div>
@@ -102,7 +102,7 @@ require_once __DIR__ . '/../includes/header.php';
         </table>
 
         <div style="margin-top:24px;">
-          <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-outline">← Continue Shopping</a>
+          <a href="<?= BASE_URL ?>/shop" class="btn btn-outline">← Continue Shopping</a>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ require_once __DIR__ . '/../includes/header.php';
           <button class="btn btn-outline btn-sm">Apply</button>
         </div>
 
-        <a href="<?= BASE_URL ?>/pages/checkout.php" class="btn btn-primary btn-full" style="font-size:1rem;padding:14px;">
+        <a href="<?= BASE_URL ?>/checkout" class="btn btn-primary btn-full" style="font-size:1rem;padding:14px;">
           Proceed to Checkout →
         </a>
 

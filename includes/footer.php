@@ -8,18 +8,18 @@
 
     <div class="footer-col">
       <h4>Explore</h4>
-      <a href="<?= BASE_URL ?>/pages/shop.php">All Sets</a>
+      <a href="<?= BASE_URL ?>/shop">All Sets</a>
       <a href="<?= BASE_URL ?>/#deal-of-the-day" class="footer-deal-link">Sale</a>
-      <a href="<?= BASE_URL ?>/pages/returns.php">Returns Policy</a>
+      <a href="<?= BASE_URL ?>/returns">Returns Policy</a>
     </div>
 
     <div class="footer-col">
       <h4>Account</h4>
-      <a href="<?= BASE_URL ?>/pages/myaccount.php">My Account</a>
-      <a href="<?= BASE_URL ?>/pages/myaccount.php?tab=orders">Order History</a>
-      <a href="<?= BASE_URL ?>/pages/cart.php">Shopping Cart</a>
-      <a href="<?= BASE_URL ?>/pages/login.php">Sign In</a>
-      <a href="<?= BASE_URL ?>/pages/register.php">Create Account</a>
+      <a href="<?= BASE_URL ?>/account">My Account</a>
+      <a href="<?= BASE_URL ?>/account?tab=orders">Order History</a>
+      <a href="<?= BASE_URL ?>/cart">Shopping Cart</a>
+      <a href="<?= BASE_URL ?>/login">Sign In</a>
+      <a href="<?= BASE_URL ?>/register">Create Account</a>
     </div>
 
     <div class="footer-col">

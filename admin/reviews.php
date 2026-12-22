@@ -200,7 +200,7 @@ require_once __DIR__ . '/layout.php';
             <!-- Product / Order -->
             <td style="font-size:0.82rem;">
               <?php if ($r['product_name']): ?>
-                <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= htmlspecialchars($r['product_slug']) ?>" target="_blank"
+                <a href="<?= BASE_URL ?>/products/<?= htmlspecialchars($r['product_slug']) ?>" target="_blank"
                    style="color:var(--text1);font-weight:600;text-decoration:none;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text1)'">
                   <?= htmlspecialchars($r['product_name']) ?>
                 </a>

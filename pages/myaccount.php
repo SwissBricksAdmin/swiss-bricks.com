@@ -237,7 +237,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php else: ?>
           <div style="text-align:center;padding:48px;">
             <p style="color:var(--text3);margin-bottom:20px;">You haven't placed any orders yet.</p>
-            <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary">Shop Now</a>
+            <a href="<?= BASE_URL ?>/shop" class="btn btn-primary">Shop Now</a>
           </div>
         <?php endif; ?>
         <style>
@@ -338,18 +338,18 @@ require_once __DIR__ . '/../includes/header.php';
           <div style="text-align:center;padding:48px;">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:16px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             <p style="color:var(--text3);margin-bottom:20px;">Your wishlist is empty.</p>
-            <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary">Browse Products</a>
+            <a href="<?= BASE_URL ?>/shop" class="btn btn-primary">Browse Products</a>
           </div>
         <?php else: ?>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;">
             <?php foreach ($wishlistItems as $p): ?>
               <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column;">
-                <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>" style="display:block;background:#fff;aspect-ratio:4/3;overflow:hidden;">
+                <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>" style="display:block;background:#fff;aspect-ratio:4/3;overflow:hidden;">
                   <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" style="width:100%;height:100%;object-fit:contain;transform:scale(0.9);">
                 </a>
                 <div style="padding:14px;flex:1;display:flex;flex-direction:column;gap:6px;">
                   <div style="font-size:0.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;"><?= htmlspecialchars($p['category_name']) ?></div>
-                  <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>" style="color:var(--text);font-weight:600;font-size:0.9rem;line-height:1.3;text-decoration:none;"><?= htmlspecialchars($p['name']) ?></a>
+                  <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>" style="color:var(--text);font-weight:600;font-size:0.9rem;line-height:1.3;text-decoration:none;"><?= htmlspecialchars($p['name']) ?></a>
                   <?php
                     $hasDeal = !empty($p['deal_price']) && (empty($p['deal_end']) || strtotime($p['deal_end']) > time());
                     $wPrice  = $hasDeal ? $p['deal_price'] : $p['price'];
@@ -395,7 +395,7 @@ require_once __DIR__ . '/../includes/header.php';
           <div style="text-align:center;padding:48px;">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <p style="color:var(--text3);margin-bottom:20px;">You haven't requested any picture proof yet.</p>
-            <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary">Browse Products</a>
+            <a href="<?= BASE_URL ?>/shop" class="btn btn-primary">Browse Products</a>
           </div>
         <?php else: ?>
           <div style="display:flex;flex-direction:column;gap:16px;">

@@ -3,12 +3,12 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (isLoggedIn()) {
-    header('Location: ' . BASE_URL . '/pages/myaccount.php');
+    header('Location: ' . url_account());
     exit;
 }
 
 $error    = '';
-$redirect = sanitize($_GET['redirect'] ?? BASE_URL . '/pages/myaccount.php');
+$redirect = sanitize($_GET['redirect'] ?? url_account());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = sanitize($_POST['email']    ?? '');
@@ -76,8 +76,8 @@ $pageTitle = 'Sign In';
       </button>
     </form>
 
-    <p class="auth-link" style="margin-bottom:8px;"><a href="<?= BASE_URL ?>/pages/forgot_password.php">Forgot your password?</a></p>
-    <p class="auth-link">Don't have an account? <a href="<?= BASE_URL ?>/pages/register.php">Create one →</a></p>
+    <p class="auth-link" style="margin-bottom:8px;"><a href="<?= BASE_URL ?>/forgot-password">Forgot your password?</a></p>
+    <p class="auth-link">Don't have an account? <a href="<?= BASE_URL ?>/register">Create one →</a></p>
   </div>
 </div>
 </body>

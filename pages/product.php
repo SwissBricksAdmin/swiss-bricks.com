@@ -3,13 +3,13 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 $slug = sanitize($_GET['slug'] ?? '');
-if (!$slug) { header('Location: ' . BASE_URL . '/pages/shop.php'); exit; }
+if (!$slug) { header('Location: ' . url_shop()); exit; }
 
 $stmt = $conn->prepare("SELECT p.*, c.name AS category_name, c.slug AS category_slug FROM products p JOIN categories c ON p.category_id=c.id WHERE p.slug=? LIMIT 1");
 $stmt->bind_param('s', $slug);
 $stmt->execute();
 $product = $stmt->get_result()->fetch_assoc();
-if (!$product) { header('Location: ' . BASE_URL . '/pages/shop.php'); exit; }
+if (!$product) { header('Location: ' . url_shop()); exit; }
 
 // Related products (same category, exclude current)
 $pid      = $product['id'];
@@ -77,7 +77,7 @@ if ($schemaImg && !str_starts_with($schemaImg, 'http')) {
     $schemaImg = 'https://swiss-bricks.com' . preg_replace('#^/swissbricks#', '', $schemaImg);
 }
 $schemaDesc  = !empty($product['description']) ? strip_tags($product['description']) : $product['name'] . ' — sealed in original packaging.';
-$schemaUrl   = 'https://swiss-bricks.com/pages/product.php?slug=' . urlencode($product['slug']);
+$schemaUrl   = 'https://swiss-bricks.com/products/' . $product['slug'];
 $schemaLD    = [
     '@context' => 'https://schema.org',
     '@type'    => 'Product',
@@ -116,8 +116,8 @@ require_once __DIR__ . '/../includes/header.php';
   <!-- Breadcrumb -->
   <nav class="breadcrumb">
     <a href="<?= BASE_URL ?>/">Home</a> ›
-    <a href="<?= BASE_URL ?>/pages/shop.php">Shop</a> ›
-    <a href="<?= BASE_URL ?>/pages/shop.php?cat=<?= $product['category_slug'] ?>"><?= htmlspecialchars($product['category_name']) ?></a> ›
+    <a href="<?= BASE_URL ?>/shop">Shop</a> ›
+    <a href="<?= BASE_URL ?>/shop/<?= $product['category_slug'] ?>"><?= htmlspecialchars($product['category_name']) ?></a> ›
     <span><?= htmlspecialchars($product['name']) ?></span>
   </nav>
 
@@ -220,11 +220,11 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div style="display:flex;gap:10px;align-items:stretch;">
-          <a href="<?= BASE_URL ?>/pages/cart.php" class="btn btn-outline" style="flex:1;text-align:center;">View Cart</a>
+          <a href="<?= BASE_URL ?>/cart" class="btn btn-outline" style="flex:1;text-align:center;">View Cart</a>
           <button id="wishlist-btn"
             data-id="<?= $product['id'] ?>"
             data-wishlisted="<?= $wishlisted ? '1' : '0' ?>"
-            data-login-url="<?= BASE_URL ?>/pages/login.php?redirect=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
+            data-login-url="<?= BASE_URL ?>/login?redirect=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
             style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;padding:10px 20px;border-radius:var(--radius);font-size:0.88rem;font-weight:600;box-shadow:var(--shadow-red);transition:box-shadow var(--transition),transform var(--transition);white-space:nowrap;"
             onmouseover="this.style.background='#f5686a';this.style.boxShadow='0 12px 40px rgba(237,30,40,0.35)';this.style.transform='translateY(-1px)'"
             onmouseout="this.style.background='#ED1E28';this.style.boxShadow='var(--shadow-red)';this.style.transform='translateY(0)'">
@@ -261,7 +261,7 @@ require_once __DIR__ . '/../includes/header.php';
           <button id="wishlist-btn"
             data-id="<?= $product['id'] ?>"
             data-wishlisted="<?= $wishlisted ? '1' : '0' ?>"
-            data-login-url="<?= BASE_URL ?>/pages/login.php?redirect=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
+            data-login-url="<?= BASE_URL ?>/login?redirect=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
             style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;padding:10px 20px;border-radius:var(--radius);font-size:0.88rem;font-weight:600;box-shadow:var(--shadow-red);transition:box-shadow var(--transition),transform var(--transition);white-space:nowrap;"
             onmouseover="this.style.background='#f5686a';this.style.boxShadow='0 12px 40px rgba(237,30,40,0.35)';this.style.transform='translateY(-1px)'"
             onmouseout="this.style.background='#ED1E28';this.style.boxShadow='var(--shadow-red)';this.style.transform='translateY(0)'">
@@ -421,7 +421,7 @@ require_once __DIR__ . '/../includes/header.php';
   <div style="margin-bottom:80px;">
     <div class="section-header">
       <h2>More from <?= htmlspecialchars($product['category_name']) ?></h2>
-      <a href="<?= BASE_URL ?>/pages/shop.php?cat=<?= $product['category_slug'] ?>" class="view-all">View all →</a>
+      <a href="<?= BASE_URL ?>/shop/<?= $product['category_slug'] ?>" class="view-all">View all →</a>
     </div>
     <div class="products-grid" style="grid-template-columns:repeat(4,1fr);">
       <?php while ($p = $related->fetch_assoc()): ?>
@@ -430,13 +430,13 @@ require_once __DIR__ . '/../includes/header.php';
             <?php if ($p['badge']): ?>
               <span class="product-badge badge-<?= $p['badge'] ?>"><?= $p['badge'] ?></span>
             <?php endif; ?>
-            <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>">
+            <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>">
               <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" loading="lazy">
             </a>
           </div>
           <div class="product-card-body">
             <div class="product-name">
-              <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
+              <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
             </div>
             <div class="product-price-row">
               <span class="product-price"><?= formatPrice($p['price']) ?></span>

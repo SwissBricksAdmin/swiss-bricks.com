@@ -3,7 +3,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (isLoggedIn()) {
-    header('Location: ' . BASE_URL . '/pages/myaccount.php');
+    header('Location: ' . url_account());
     exit;
 }
 
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         sendVerificationEmail($conn, $userId, $email, $first_name, 'new');
         $_SESSION['verify_sent_email'] = $email;
-        header('Location: ' . BASE_URL . '/pages/register.php?sent=1');
+        header('Location: ' . url_register() . '?sent=1');
         exit;
     }
 }
@@ -85,7 +85,7 @@ $pageTitle = 'Create Account';
         <div style="font-size:2.5rem;margin:8px 0;">✓</div>
         <h1 class="auth-title" style="font-size:1.4rem;">Check your inbox</h1>
         <p class="auth-subtitle">We've sent a verification link to <strong><?= htmlspecialchars($email) ?></strong>. Click it to activate your account. Please check your spam or junk folder.</p>
-        <a href="<?= BASE_URL ?>/pages/login.php" class="btn btn-outline btn-full" style="margin-top:24px;">Back to Log In</a>
+        <a href="<?= BASE_URL ?>/login" class="btn btn-outline btn-full" style="margin-top:24px;">Back to Log In</a>
       </div>
     <?php else: ?>
       <h1 class="auth-title">Create Account</h1>
@@ -123,7 +123,7 @@ $pageTitle = 'Create Account';
         </button>
       </form>
 
-      <p class="auth-link">Already have an account? <a href="<?= BASE_URL ?>/pages/login.php">Log in →</a></p>
+      <p class="auth-link">Already have an account? <a href="<?= BASE_URL ?>/login">Log in →</a></p>
     <?php endif; ?>
   </div>
 </div>

@@ -8,7 +8,7 @@ $dotenv->load();
 
 $items = getCartItems($conn);
 if (empty($items)) {
-    header('Location: ' . BASE_URL . '/pages/cart.php');
+    header('Location: ' . url_cart());
     exit;
 }
 $total       = getCartTotal($conn);
@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'line_items'  => $lineItems,
                 'mode'        => 'payment',
                 'success_url' => $baseUrl . '/pages/stripe_return.php?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url'  => $baseUrl . '/pages/checkout.php',
+                'cancel_url'  => $baseUrl . '/checkout',
             ];
             if ($voucher && $voucher['discount'] > 0) {
                 $coupon = \Stripe\Coupon::create([
@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stripeSession = \Stripe\Checkout\Session::create($stripeParams);
             } catch (\Exception $e) {
                 $_SESSION['checkout_error'] = 'Payment error: ' . $e->getMessage();
-                header('Location: ' . BASE_URL . '/pages/checkout.php');
+                header('Location: ' . url_checkout());
                 exit;
             }
 
@@ -188,7 +188,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="container">
   <nav class="breadcrumb">
     <a href="<?= BASE_URL ?>/">Home</a> ›
-    <a href="<?= BASE_URL ?>/pages/cart.php">Cart</a> ›
+    <a href="<?= BASE_URL ?>/cart">Cart</a> ›
     <span>Checkout</span>
   </nav>
 

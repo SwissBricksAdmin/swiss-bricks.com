@@ -1,6 +1,19 @@
 <?php
 require_once __DIR__ . '/currency.php';
 
+// ── Clean URL helpers ─────────────────────────────────────
+function url_product(string $slug): string { return BASE_URL . '/products/' . $slug; }
+function url_shop(?string $cat = null): string { return BASE_URL . '/shop' . ($cat ? '/' . $cat : ''); }
+function url_cart(): string { return BASE_URL . '/cart'; }
+function url_checkout(): string { return BASE_URL . '/checkout'; }
+function url_account(?string $tab = null): string { return BASE_URL . '/account' . ($tab ? '?tab=' . urlencode($tab) : ''); }
+function url_login(): string { return BASE_URL . '/login'; }
+function url_register(): string { return BASE_URL . '/register'; }
+function url_returns(): string { return BASE_URL . '/returns'; }
+function url_review(string $token): string { return BASE_URL . '/review/' . $token; }
+function url_forgot_password(): string { return BASE_URL . '/forgot-password'; }
+function url_reset_password(): string { return BASE_URL . '/reset-password'; }
+
 // ── Auth ──────────────────────────────────────────────────
 function isLoggedIn() {
     return isset($_SESSION['user_id']);
@@ -9,7 +22,7 @@ function isLoggedIn() {
 function requireLogin() {
     if (!isLoggedIn()) {
         $redirect = urlencode($_SERVER['REQUEST_URI']);
-        header('Location: ' . BASE_URL . '/pages/login.php?redirect=' . $redirect);
+        header('Location: ' . url_login() . '?redirect=' . $redirect);
         exit;
     }
 }
@@ -274,7 +287,7 @@ function sendVerificationEmail($conn, int $userId, string $toEmail, string $toNa
 // ── Password reset email ─────────────────────────────────
 function sendPasswordResetEmail(string $toEmail, string $toName, string $token): bool {
     require_once __DIR__ . '/mailer.php';
-    $link = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/pages/reset_password.php?token=' . $token;
+    $link = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . url_reset_password() . '?token=' . $token;
     $html = '
     <div style="background:#0a0a0f;padding:40px 0;font-family:sans-serif;">
       <div style="max-width:520px;margin:0 auto;background:#16161f;border:1px solid #2a2a3a;border-radius:16px;overflow:hidden;">
@@ -447,7 +460,7 @@ function sendOrderConfirmationEmail(string $toEmail, string $toName, string $ord
 function sendBackInStockEmail(string $toEmail, string $toName, array $product): bool {
     require_once __DIR__ . '/mailer.php';
     $subject = 'Back in Stock: ' . $product['name'];
-    $productUrl = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'swiss-bricks.com') . BASE_URL . '/pages/product.php?slug=' . urlencode($product['slug']);
+    $productUrl = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'swiss-bricks.com') . url_product(urlencode($product['slug']));
     $price = 'CHF ' . number_format((float)$product['price'], 2);
     $html = '
     <div style="background:#0a0a0f;padding:40px 0;font-family:sans-serif;">
@@ -467,7 +480,7 @@ function sendBackInStockEmail(string $toEmail, string $toName, array $product): 
             </div>
           </a>
           <a href="' . $productUrl . '" style="display:inline-block;background:#ED1E28;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:700;font-size:0.95rem;">View Product &rarr;</a>
-          <p style="color:#555570;font-size:0.8rem;margin:24px 0 0;">You saved this item to your SwissBricks wishlist. <a href="' . (isset($_SERVER['HTTP_HOST']) ? ((isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST']) : '') . BASE_URL . '/pages/myaccount.php?tab=wishlist" style="color:#ED1E28;">Manage wishlist</a></p>
+          <p style="color:#555570;font-size:0.8rem;margin:24px 0 0;">You saved this item to your SwissBricks wishlist. <a href="' . (isset($_SERVER['HTTP_HOST']) ? ((isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST']) : '') . url_account('wishlist') . '" style="color:#ED1E28;">Manage wishlist</a></p>
         </div>
       </div>
     </div>';
@@ -952,7 +965,7 @@ function sendReviewInviteEmail(string $toEmail, string $toName, string $orderNum
     $firstName      = htmlspecialchars(explode(' ', trim($toName))[0]);
     $reviewUrl      = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
                       . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')
-                      . BASE_URL . '/pages/review.php?token=' . $token;
+                      . url_review($token);
     if ($trustpilotUrl) {
         $trustpilotUrl = rtrim($trustpilotUrl, '/') . '?email=' . urlencode($toEmail) . '&name=' . urlencode(trim($toName));
     }

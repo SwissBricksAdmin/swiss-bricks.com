@@ -107,7 +107,7 @@ require_once __DIR__ . '/../includes/header.php';
   <!-- Breadcrumb -->
   <nav class="breadcrumb">
     <a href="<?= BASE_URL ?>/">Home</a> ›
-    <a href="<?= BASE_URL ?>/pages/shop.php">Shop</a>
+    <a href="<?= BASE_URL ?>/shop">Shop</a>
     <?php if ($cat): ?> › <span><?= htmlspecialchars($cat) ?></span><?php endif; ?>
   </nav>
 
@@ -176,7 +176,7 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
       <?php endif; ?>
 
-      <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-outline btn-full btn-sm" style="margin-top:8px;">Clear All</a>
+      <a href="<?= BASE_URL ?>/shop" class="btn btn-outline btn-full btn-sm" style="margin-top:8px;">Clear All</a>
     </aside>
 
     <!-- ── Main content ── -->
@@ -209,7 +209,7 @@ require_once __DIR__ . '/../includes/header.php';
           </svg>
           <h3 style="margin-bottom:8px;">No sets found</h3>
           <p>Try adjusting your filters or clearing your search.</p>
-          <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary" style="margin-top:24px;">Clear Filters</a>
+          <a href="<?= BASE_URL ?>/shop" class="btn btn-primary" style="margin-top:24px;">Clear Filters</a>
         </div>
       <?php else: ?>
 
@@ -221,14 +221,14 @@ require_once __DIR__ . '/../includes/header.php';
               <?php if ($p['badge']): ?>
                 <span class="product-badge badge-<?= $p['badge'] ?>"><?= $p['badge'] ?></span>
               <?php endif; ?>
-              <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>">
+              <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>">
                 <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" loading="lazy">
               </a>
             </div>
             <div class="product-card-body">
               <div class="product-category"><?= htmlspecialchars($p['category_name']) ?></div>
               <div class="product-name">
-                <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
+                <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
               </div>
               <div class="product-rating">
                 <span class="product-stars">★★★★★</span>

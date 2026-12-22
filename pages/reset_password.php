@@ -3,7 +3,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (isLoggedIn()) {
-    header('Location: ' . BASE_URL . '/pages/myaccount.php');
+    header('Location: ' . url_account());
     exit;
 }
 
@@ -12,7 +12,7 @@ $error = '';
 $done  = false;
 
 if (!$token) {
-    header('Location: ' . BASE_URL . '/pages/login.php');
+    header('Location: ' . url_login());
     exit;
 }
 
@@ -64,11 +64,11 @@ if (!$error && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if ($done): ?>
       <p class="auth-subtitle">Your password has been updated. You can now log in.</p>
       <div style="text-align:center;margin-top:24px;">
-        <a href="<?= BASE_URL ?>/pages/login.php" class="btn btn-primary" style="font-size:1rem;padding:14px 32px;">Log In</a>
+        <a href="<?= BASE_URL ?>/login" class="btn btn-primary" style="font-size:1rem;padding:14px 32px;">Log In</a>
       </div>
     <?php elseif ($error && !$user): ?>
       <div class="alert alert-error"><?= $error ?></div>
-      <p class="auth-link"><a href="<?= BASE_URL ?>/pages/forgot_password.php">Request a new link →</a></p>
+      <p class="auth-link"><a href="<?= BASE_URL ?>/forgot-password">Request a new link →</a></p>
     <?php else: ?>
       <p class="auth-subtitle">Hi <?= htmlspecialchars($user['first_name']) ?>, choose a new password.</p>
 

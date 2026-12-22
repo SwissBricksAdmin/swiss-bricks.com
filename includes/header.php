@@ -29,7 +29,7 @@ $pageTitle   = $pageTitle ?? SITE_NAME;
     </a>
 
     <!-- Search -->
-    <form class="header-search" action="<?= BASE_URL ?>/pages/shop.php" method="GET">
+    <form class="header-search" action="<?= BASE_URL ?>/shop" method="GET">
       <input type="text" name="search" placeholder="Search LEGO Sets..."
              value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" autocomplete="off">
       <button type="submit" aria-label="Search">
@@ -41,7 +41,7 @@ $pageTitle   = $pageTitle ?? SITE_NAME;
 
     <!-- Nav actions -->
     <nav class="header-actions">
-      <a href="<?= BASE_URL ?>/pages/shop.php" class="nav-link">Shop</a>
+      <a href="<?= BASE_URL ?>/shop" class="nav-link">Shop</a>
 
       <?php if ($currentUser): ?>
         <div class="user-menu-wrap">
@@ -51,8 +51,8 @@ $pageTitle   = $pageTitle ?? SITE_NAME;
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="user-dropdown" id="userDropdown">
-            <a href="<?= BASE_URL ?>/pages/myaccount.php">My Account</a>
-            <a href="<?= BASE_URL ?>/pages/myaccount.php?tab=orders">My Orders</a>
+            <a href="<?= BASE_URL ?>/account">My Account</a>
+            <a href="<?= BASE_URL ?>/account?tab=orders">My Orders</a>
             <?php if (isAdmin()): ?>
               <a href="<?= BASE_URL ?>/admin/">Admin Panel</a>
             <?php endif; ?>
@@ -61,10 +61,10 @@ $pageTitle   = $pageTitle ?? SITE_NAME;
           </div>
         </div>
       <?php else: ?>
-        <a href="<?= BASE_URL ?>/pages/login.php" class="nav-link">Sign In</a>
+        <a href="<?= BASE_URL ?>/login" class="nav-link">Sign In</a>
       <?php endif; ?>
 
-      <a href="<?= BASE_URL ?>/pages/cart.php" class="cart-btn" aria-label="Shopping cart">
+      <a href="<?= BASE_URL ?>/cart" class="cart-btn" aria-label="Shopping cart">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
@@ -83,17 +83,17 @@ $pageTitle   = $pageTitle ?? SITE_NAME;
   <!-- Mobile nav -->
   <div class="mobile-nav" id="mobileNav">
     <a href="<?= BASE_URL ?>/">Home</a>
-    <a href="<?= BASE_URL ?>/pages/shop.php">All Sets</a>
+    <a href="<?= BASE_URL ?>/shop">All Sets</a>
     <?php if ($categories): $categories->data_seek(0); while ($cat = $categories->fetch_assoc()): ?>
-      <a href="<?= BASE_URL ?>/pages/shop.php?cat=<?= $cat['slug'] ?>"><?= $cat['icon'] ?> <?= htmlspecialchars($cat['name']) ?></a>
+      <a href="<?= BASE_URL ?>/shop/<?= $cat['slug'] ?>"><?= $cat['icon'] ?> <?= htmlspecialchars($cat['name']) ?></a>
     <?php endwhile; endif; ?>
     <hr>
     <?php if ($currentUser): ?>
-      <a href="<?= BASE_URL ?>/pages/myaccount.php">My Account</a>
+      <a href="<?= BASE_URL ?>/account">My Account</a>
       <a href="<?= BASE_URL ?>/pages/logout.php">Sign Out</a>
     <?php else: ?>
-      <a href="<?= BASE_URL ?>/pages/login.php">Sign In</a>
-      <a href="<?= BASE_URL ?>/pages/register.php">Register</a>
+      <a href="<?= BASE_URL ?>/login">Sign In</a>
+      <a href="<?= BASE_URL ?>/register">Register</a>
     <?php endif; ?>
   </div>
 </header>

@@ -45,7 +45,7 @@ require_once __DIR__ . '/includes/header.php';
       </h1>
       <p class="hero-desc">Every set sealed in original packaging for prices that cannot be found anywhere else. From rare sets that are hard to find to new releases — SwissBricks has it all.</p>
       <div class="hero-ctas">
-        <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-primary">Shop All Sets</a>
+        <a href="<?= BASE_URL ?>/shop" class="btn btn-primary">Shop All Sets</a>
         <a href="#deal-of-the-day" class="btn btn-outline">Explore Deals →</a>
       </div>
       <div class="hero-stats">
@@ -164,7 +164,7 @@ require_once __DIR__ . '/includes/header.php';
   <div class="container">
     <div class="section-header">
       <h2>Featured Sets</h2>
-      <a href="<?= BASE_URL ?>/pages/shop.php" class="view-all">View all →</a>
+      <a href="<?= BASE_URL ?>/shop" class="view-all">View all →</a>
     </div>
     <div class="products-grid">
       <?php if ($featured): while ($p = $featured->fetch_assoc()): ?>
@@ -173,14 +173,14 @@ require_once __DIR__ . '/includes/header.php';
             <?php if ($p['badge']): ?>
               <span class="product-badge badge-<?= $p['badge'] ?>"><?= $p['badge'] ?></span>
             <?php endif; ?>
-            <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>">
+            <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>">
               <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" loading="lazy">
             </a>
           </div>
           <div class="product-card-body">
             <div class="product-category"><?= htmlspecialchars($p['category_name']) ?></div>
             <div class="product-name">
-              <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
+              <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
             </div>
             <div class="product-rating">
               <span class="product-stars">★★★★★</span>
@@ -249,7 +249,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="deal-ctas">
           <button class="btn btn-primary add-to-cart-btn" data-id="<?= $deal['id'] ?>">Add to Cart</button>
-          <a href="<?= BASE_URL ?>/pages/shop.php" class="btn btn-outline">View Shop</a>
+          <a href="<?= BASE_URL ?>/shop" class="btn btn-outline">View Shop</a>
         </div>
       </div>
 
@@ -288,7 +288,7 @@ require_once __DIR__ . '/includes/header.php';
   <div class="container">
     <div class="section-header">
       <h2>New Arrivals</h2>
-      <a href="<?= BASE_URL ?>/pages/shop.php?sort=newest" class="view-all">View all →</a>
+      <a href="<?= BASE_URL ?>/shop?sort=newest" class="view-all">View all →</a>
     </div>
     <div class="products-grid" style="grid-template-columns:repeat(4,1fr)">
       <?php if ($newArrivals): while ($p = $newArrivals->fetch_assoc()): ?>
@@ -297,14 +297,14 @@ require_once __DIR__ . '/includes/header.php';
             <?php if ($p['badge']): ?>
               <span class="product-badge badge-<?= $p['badge'] ?>"><?= $p['badge'] ?></span>
             <?php endif; ?>
-            <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>">
+            <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>">
               <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" loading="lazy">
             </a>
           </div>
           <div class="product-card-body">
             <div class="product-category"><?= htmlspecialchars($p['category_name']) ?></div>
             <div class="product-name">
-              <a href="<?= BASE_URL ?>/pages/product.php?slug=<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
+              <a href="<?= BASE_URL ?>/products/<?= $p['slug'] ?>"><?= htmlspecialchars($p['name']) ?></a>
             </div>
             <?php
               $hasDeal    = !empty($p['deal_price']) && (empty($p['deal_end']) || strtotime($p['deal_end']) > time());

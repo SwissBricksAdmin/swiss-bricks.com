@@ -3,7 +3,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (isLoggedIn()) {
-    header('Location: ' . BASE_URL . '/pages/myaccount.php');
+    header('Location: ' . url_account());
     exit;
 }
 
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <?php if ($sent): ?>
       <p class="auth-subtitle">If that email is registered, you'll receive a reset link shortly. Check your inbox.</p>
-      <p style="text-align:center;margin-top:24px;"><a href="<?= BASE_URL ?>/pages/login.php" class="auth-link-inline">← Back to login</a></p>
+      <p style="text-align:center;margin-top:24px;"><a href="<?= BASE_URL ?>/login" class="auth-link-inline">← Back to login</a></p>
     <?php else: ?>
       <p class="auth-subtitle">Enter your email and we'll send you a reset link.</p>
 
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </button>
       </form>
 
-      <p class="auth-link"><a href="<?= BASE_URL ?>/pages/login.php">← Back to login</a></p>
+      <p class="auth-link"><a href="<?= BASE_URL ?>/login">← Back to login</a></p>
     <?php endif; ?>
   </div>
 </div>
