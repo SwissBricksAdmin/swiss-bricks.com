@@ -68,9 +68,49 @@ if (empty($galleryImgs) && !empty($product['image_url'])) {
     $galleryImgs[] = $product['image_url'];
 }
 
+// Schema markup
+$hasDeal     = !empty($product['deal_price']) && (empty($product['deal_end']) || strtotime($product['deal_end']) > time());
+$schemaPrice = $hasDeal ? (float)$product['deal_price'] : (float)$product['price'];
+$schemaAvail = $product['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
+$schemaImg   = $galleryImgs[0] ?? '';
+if ($schemaImg && !str_starts_with($schemaImg, 'http')) {
+    $schemaImg = 'https://swiss-bricks.com' . preg_replace('#^/swissbricks#', '', $schemaImg);
+}
+$schemaDesc  = !empty($product['description']) ? strip_tags($product['description']) : $product['name'] . ' — sealed in original packaging.';
+$schemaUrl   = 'https://swiss-bricks.com/pages/product.php?slug=' . urlencode($product['slug']);
+$schemaLD    = [
+    '@context' => 'https://schema.org',
+    '@type'    => 'Product',
+    'name'     => $product['name'],
+    'image'    => $schemaImg ?: null,
+    'description' => mb_substr($schemaDesc, 0, 5000),
+    'brand'    => ['@type' => 'Brand', 'name' => 'LEGO'],
+    'url'      => $schemaUrl,
+    'offers'   => [
+        '@type'           => 'Offer',
+        'url'             => $schemaUrl,
+        'price'           => number_format($schemaPrice, 2, '.', ''),
+        'priceCurrency'   => 'CHF',
+        'availability'    => $schemaAvail,
+        'itemCondition'   => 'https://schema.org/NewCondition',
+        'seller'          => ['@type' => 'Organization', 'name' => 'SwissBricks'],
+    ],
+];
+if ($reviewCount > 0 && $avgRating) {
+    $schemaLD['aggregateRating'] = [
+        '@type'       => 'AggregateRating',
+        'ratingValue' => round((float)$avgRating, 1),
+        'reviewCount' => (int)$reviewCount,
+        'bestRating'  => 5,
+        'worstRating' => 1,
+    ];
+}
+$schemaLD = array_filter($schemaLD);
+
 $pageTitle = $product['name'];
 require_once __DIR__ . '/../includes/header.php';
 ?>
+<script type="application/ld+json"><?= json_encode($schemaLD, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 
 <div class="container">
   <!-- Breadcrumb -->
