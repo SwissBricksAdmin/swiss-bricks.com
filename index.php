@@ -1,7 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/functions.php';
-$pageTitle = 'Home';
+$pageTitle = 'Buy LEGO Sets in Switzerland';
+$pageDesc  = 'SwissBricks — your Swiss LEGO store. Original sealed sets at CHF prices with fast Swiss Post delivery. Star Wars, Technic, City, Creator and more.';
 
 // Total product count for hero stat
 $productCount        = $conn->query("SELECT COUNT(*) FROM products")->fetch_row()[0];

@@ -99,7 +99,10 @@ $preOrder = shopQuery($conn, "$baseSelect AND p.stock = 0 ORDER BY $orderBy LIMI
 // Sidebar: all categories with counts
 $cats = $conn->query("SELECT c.*, COUNT(p.id) AS cnt FROM categories c LEFT JOIN products p ON p.category_id=c.id GROUP BY c.id ORDER BY c.name");
 
-$pageTitle = 'Shop';
+$pageTitle = $cat ? 'Buy LEGO ' . ucwords(str_replace('-', ' ', $cat)) . ' Sets' : 'Buy LEGO Sets in Switzerland';
+$pageDesc  = $cat
+    ? 'Shop LEGO ' . ucwords(str_replace('-', ' ', $cat)) . ' sets in Switzerland. Original sealed sets at CHF prices with fast Swiss Post delivery.'
+    : 'Buy original sealed LEGO sets in Switzerland. Fast Swiss Post delivery, CHF prices, wide selection of Star Wars, Technic, City and more.';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 

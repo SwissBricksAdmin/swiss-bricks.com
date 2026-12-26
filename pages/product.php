@@ -107,7 +107,12 @@ if ($reviewCount > 0 && $avgRating) {
 }
 $schemaLD = array_filter($schemaLD);
 
-$pageTitle = $product['name'];
+$hasDealForMeta = $hasDeal;
+$metaPrice = number_format($schemaPrice, 2, '.', '');
+$pageTitle = 'LEGO ' . $product['name'];
+$pageDesc  = 'Buy LEGO ' . $product['name'] . ' in Switzerland. '
+           . 'Original sealed set at CHF ' . $metaPrice . '. '
+           . 'Fast Swiss Post delivery. Free pickup available.';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 <script type="application/ld+json"><?= json_encode($schemaLD, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
