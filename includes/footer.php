@@ -10,7 +10,14 @@
       <h4>Explore</h4>
       <a href="<?= BASE_URL ?>/shop">All Sets</a>
       <a href="<?= BASE_URL ?>/#deal-of-the-day" class="footer-deal-link">Sale</a>
+      <a href="<?= BASE_URL ?>/contact">Contact Us</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Policies</h4>
+      <a href="<?= BASE_URL ?>/shipping">Shipping & Delivery</a>
       <a href="<?= BASE_URL ?>/returns">Returns Policy</a>
+      <a href="<?= BASE_URL ?>/privacy">Privacy Policy</a>
     </div>
 
     <div class="footer-col">

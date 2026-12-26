@@ -38,11 +38,13 @@ echo '<?xml version="1.0" encoding="UTF-8"?>';
         $imageUrl = '';
     }
     $desc     = !empty($p['description']) ? strip_tags($p['description']) : $p['name'] . ' — sealed in original packaging.';
-    $link     = $base . '/pages/product.php?slug=' . urlencode($p['slug']);
+    $link     = $base . '/products/' . $p['slug'];
+    preg_match('/^(\d+)/', $p['name'], $setMatch);
+    $mpn      = $setMatch[1] ?? '';
 ?>
     <item>
       <g:id><?= (int)$p['id'] ?></g:id>
-      <g:title><?= htmlspecialchars($p['name']) ?></g:title>
+      <g:title><?= htmlspecialchars('LEGO ' . $p['name']) ?></g:title>
       <g:description><?= htmlspecialchars(mb_substr($desc, 0, 5000)) ?></g:description>
       <g:link><?= $link ?></g:link>
       <?php if ($imageUrl): ?><g:image_link><?= htmlspecialchars($imageUrl) ?></g:image_link><?php endif; ?>
@@ -50,6 +52,8 @@ echo '<?xml version="1.0" encoding="UTF-8"?>';
       <g:price><?= number_format($price, 2, '.', '') ?> <?= $currency ?></g:price>
       <g:condition>new</g:condition>
       <g:brand>LEGO</g:brand>
+      <?php if ($mpn): ?><g:mpn><?= htmlspecialchars($mpn) ?></g:mpn><?php endif; ?>
+      <g:identifier_exists>FALSE</g:identifier_exists>
       <g:product_type><?= htmlspecialchars($p['category_name']) ?></g:product_type>
       <g:google_product_category>Toys &amp; Games &gt; Building Toys &gt; Building Sets</g:google_product_category>
     </item>

@@ -11,6 +11,9 @@ RewriteRule ^returns/?$ /pages/returns.php [L,QSA]
 RewriteRule ^forgot-password/?$ /pages/forgot_password.php [L,QSA]
 RewriteRule ^reset-password/?$ /pages/reset_password.php [L,QSA]
 RewriteRule ^review/([^/]+)/?$ /pages/review.php?token=$1 [L,QSA]
+RewriteRule ^contact/?$ /pages/contact.php [L,QSA]
+RewriteRule ^shipping/?$ /pages/shipping.php [L,QSA]
+RewriteRule ^privacy/?$ /pages/privacy.php [L,QSA]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
 # Block direct access to sensitive files
